@@ -214,9 +214,9 @@ export function ExpenseDonut({ data, currency }: { data: { name: string; color: 
   const slices = rest > 0 ? [...top, { name: "Other", color: "#94A3B8", value: Math.round(rest * 100) / 100 }] : top;
   const total = slices.reduce((s, d) => s + d.value, 0);
   return (
-    <div>
-      <div className="grid items-center gap-4 sm:grid-cols-[180px_1fr]">
-        <div className="relative mx-auto h-44 w-44" role="img" aria-label="Donut chart of expenses by category">
+    <div className="@container">
+      <div className="grid items-center gap-5 @md:grid-cols-[160px_minmax(0,1fr)]">
+        <div className="relative mx-auto h-40 w-40" role="img" aria-label="Donut chart of expenses by category">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie data={slices} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="100%" paddingAngle={1} stroke="var(--card)" strokeWidth={2}>
@@ -238,9 +238,9 @@ export function ExpenseDonut({ data, currency }: { data: { name: string; color: 
           {slices.map((s) => (
             <li key={s.name} className="flex items-center gap-2">
               <span aria-hidden className="size-2.5 shrink-0 rounded-sm" style={{ background: s.color }} />
-              <span className="flex-1 truncate">{s.name}</span>
-              <span className="tabular-nums text-muted-foreground">{formatNumber((s.value / total) * 100)}%</span>
-              <span className="w-24 text-right tabular-nums">{formatMoney(s.value, currency)}</span>
+              <span className="min-w-0 flex-1 truncate">{s.name}</span>
+              <span className="w-12 text-right tabular-nums text-muted-foreground">{formatNumber((s.value / total) * 100)}%</span>
+              <span className="text-right tabular-nums">{formatMoney(s.value, currency)}</span>
             </li>
           ))}
         </ul>

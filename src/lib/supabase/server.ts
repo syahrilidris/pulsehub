@@ -1,10 +1,14 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import type { Database } from "@/lib/database.types";
 import { supabaseKey, supabaseUrl } from "./env";
 
 export async function createClient() {
+  // supabase-js reads the clock (Date.now) while loading the session, so the
+  // render must happen at request time rather than in a prerender or runtime prefetch.
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient<Database>(supabaseUrl(), supabaseKey(), {
