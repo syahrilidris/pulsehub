@@ -55,7 +55,7 @@ create index wellness_checkins_user_date_idx on public.wellness_checkins (user_i
 create index workouts_user_date_idx on public.workouts (user_id, performed_on desc);
 
 create trigger wellness_checkins_touch before update on public.wellness_checkins
-  for each row execute function private.touch_updated_at();
+  for each row execute function pulsehub_private.touch_updated_at();
 
 do $$
 declare

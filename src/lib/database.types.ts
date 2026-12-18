@@ -228,6 +228,9 @@ isOneToOne: false
               "expense": number,"income": number,"month": string,"net": number,"savings_rate": number
             }[]
                            },
+"pulsehub_ensure_profile":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "seed_demo_data":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

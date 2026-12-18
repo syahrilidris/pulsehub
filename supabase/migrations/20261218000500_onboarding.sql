@@ -1,7 +1,7 @@
 -- PulseHub: signup trigger and guarded demo-data seeding
 
 -- Default categories every account starts with.
-create or replace function private.ensure_default_categories(p_user uuid)
+create or replace function pulsehub_private.ensure_default_categories(p_user uuid)
 returns void
 language sql
 security definer
@@ -25,44 +25,78 @@ as $$
   on conflict (user_id, name, kind) do nothing;
 $$;
 
-create or replace function private.handle_new_user()
-returns trigger
+-- Creates the PulseHub profile, default categories and first account for a user.
+-- Idempotent, so it is safe to call from both the signup trigger and the app.
+create or replace function pulsehub_private.bootstrap_user(p_user uuid, meta jsonb)
+returns void
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
-  meta jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
-  cur  text  := upper(coalesce(meta ->> 'currency', 'MYR'));
+  cur text := upper(coalesce(meta ->> 'currency', 'MYR'));
+  tz  text := coalesce(nullif(meta ->> 'timezone', ''), 'Asia/Kuala_Lumpur');
 begin
   if cur not in ('MYR', 'USD', 'SGD', 'EUR', 'GBP', 'IDR', 'AUD', 'JPY') then
     cur := 'MYR';
   end if;
 
   insert into public.profiles (id, full_name, currency, timezone)
-  values (
-    new.id,
-    nullif(left(coalesce(meta ->> 'full_name', ''), 120), ''),
-    cur,
-    coalesce(nullif(meta ->> 'timezone', ''), 'Asia/Kuala_Lumpur')
-  )
+  values (p_user, nullif(left(coalesce(meta ->> 'full_name', ''), 120), ''), cur, left(tz, 64))
   on conflict (id) do nothing;
 
-  perform private.ensure_default_categories(new.id);
+  perform pulsehub_private.ensure_default_categories(p_user);
 
-  insert into public.accounts (user_id, name, type, opening_balance, color)
-  values (new.id, 'Everyday Account', 'checking', 0, '#6366F1');
+  if not exists (select 1 from public.accounts where user_id = p_user) then
+    insert into public.accounts (user_id, name, type, opening_balance, color)
+    values (p_user, 'Everyday Account', 'checking', 0, '#6366F1');
+  end if;
+end;
+$$;
 
+-- The auth schema can be shared with other apps on the same Supabase project, so
+-- only signups that come from PulseHub (user metadata app = 'pulsehub') are bootstrapped here.
+-- Anyone else is bootstrapped lazily by public.pulsehub_ensure_profile() on their first visit.
+create or replace function pulsehub_private.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if coalesce(new.raw_user_meta_data ->> 'app', '') = 'pulsehub' then
+    perform pulsehub_private.bootstrap_user(new.id, coalesce(new.raw_user_meta_data, '{}'::jsonb));
+  end if;
   return new;
 end;
 $$;
 
-create trigger on_auth_user_created
+create trigger pulsehub_on_auth_user_created
   after insert on auth.users
-  for each row execute function private.handle_new_user();
+  for each row execute function pulsehub_private.handle_new_user();
+
+-- Called by the app when a signed-in user has no PulseHub profile yet.
+create or replace function public.pulsehub_ensure_profile()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  uid uuid := (select auth.uid());
+begin
+  if uid is null then
+    raise exception 'Not authenticated' using errcode = '28000';
+  end if;
+  perform pulsehub_private.bootstrap_user(
+    uid,
+    coalesce((select u.raw_user_meta_data from auth.users u where u.id = uid), '{}'::jsonb)
+  );
+end;
+$$;
 
 -- Deterministic pseudo-random number in [0, 1) from a text seed.
-create or replace function private.prand(seed text)
+create or replace function pulsehub_private.prand(seed text)
 returns double precision
 language sql
 immutable
@@ -73,7 +107,7 @@ $$;
 
 -- Generates 90 days of realistic, deterministic sample data for one user.
 -- Same user id + same "today" always yields the same rows.
-create or replace function private.generate_demo_data(p_user uuid, p_today date)
+create or replace function pulsehub_private.generate_demo_data(p_user uuid, p_today date)
 returns void
 language plpgsql
 security definer
@@ -96,7 +130,7 @@ declare
   h          record;
   s          text := p_user::text;
 begin
-  perform private.ensure_default_categories(p_user);
+  perform pulsehub_private.ensure_default_categories(p_user);
 
   select coalesce(jsonb_object_agg(c.name, c.id), '{}'::jsonb) into cat
   from public.categories c where c.user_id = p_user;
@@ -147,22 +181,22 @@ begin
     d := p_today - i;
 
     -- Sleep drives mood and energy; weekends sleep a little longer
-    sleep := round((5.2 + private.prand(s || d || 'sleep') * 3.2
+    sleep := round((5.2 + pulsehub_private.prand(s || d || 'sleep') * 3.2
               + case when extract(isodow from d) in (6, 7) then 0.5 else 0 end)::numeric, 1);
-    mood := least(10, greatest(1, round(2 + (sleep - 5) * 1.3 + private.prand(s || d || 'mood') * 3.5)::int));
-    energy := least(10, greatest(1, round(1.5 + (sleep - 5) * 1.2 + private.prand(s || d || 'energy') * 4)::int));
+    mood := least(10, greatest(1, round(2 + (sleep - 5) * 1.3 + pulsehub_private.prand(s || d || 'mood') * 3.5)::int));
+    energy := least(10, greatest(1, round(1.5 + (sleep - 5) * 1.2 + pulsehub_private.prand(s || d || 'energy') * 4)::int));
     low_mood := mood <= 5;
 
     -- Wellness check-in on ~92% of days (today stays open for the user)
-    if i > 0 and private.prand(s || d || 'checkin') < 0.92 then
+    if i > 0 and pulsehub_private.prand(s || d || 'checkin') < 0.92 then
       insert into public.wellness_checkins (user_id, checkin_date, mood, energy, sleep_hours, water_ml, note)
       values (
         p_user, d, mood, energy, sleep,
-        (1200 + floor(private.prand(s || d || 'water') * 14) * 100)::int,
+        (1200 + floor(pulsehub_private.prand(s || d || 'water') * 14) * 100)::int,
         case
           when mood >= 8 then 'Great day, felt focused and rested.'
           when mood <= 4 then 'Tired and a bit stressed today.'
-          when private.prand(s || d || 'note') < 0.3 then 'Steady day.'
+          when pulsehub_private.prand(s || d || 'note') < 0.3 then 'Steady day.'
           else ''
         end
       );
@@ -170,7 +204,7 @@ begin
 
     -- Habit logs: better sleep makes each habit more likely
     for h in select hb.id, hb.name from public.habits hb where hb.user_id = p_user loop
-      r := private.prand(s || d || h.id::text);
+      r := pulsehub_private.prand(s || d || h.id::text);
       if i > 0 and r < least(0.95, 0.25 + (sleep - 5) * 0.17) then
         insert into public.habit_logs (user_id, habit_id, logged_date)
         values (p_user, h.id, d) on conflict do nothing;
@@ -178,15 +212,15 @@ begin
     end loop;
 
     -- Workouts on ~55% of days
-    r := private.prand(s || d || 'workout');
+    r := pulsehub_private.prand(s || d || 'workout');
     if r < 0.55 then
       insert into public.workouts (user_id, performed_on, activity, duration_min, calories, intensity)
       values (
         p_user, d,
         (array['Running', 'Strength', 'Cycling', 'Yoga', 'HIIT', 'Swimming'])[1 + floor(r / 0.55 * 6)::int],
-        (20 + floor(private.prand(s || d || 'wmin') * 9) * 5)::smallint,
-        (150 + floor(private.prand(s || d || 'wcal') * 450))::int,
-        (array['low', 'moderate', 'high'])[1 + floor(private.prand(s || d || 'wint') * 3)::int]
+        (20 + floor(pulsehub_private.prand(s || d || 'wmin') * 9) * 5)::smallint,
+        (150 + floor(pulsehub_private.prand(s || d || 'wcal') * 450))::int,
+        (array['low', 'moderate', 'high'])[1 + floor(pulsehub_private.prand(s || d || 'wint') * 3)::int]
       );
     end if;
 
@@ -195,10 +229,10 @@ begin
       insert into public.transactions (user_id, account_id, category_id, kind, amount, description, occurred_on)
       values (p_user, acc_main, (cat ->> 'Salary')::uuid, 'income', 5800, 'Monthly salary', d);
     end if;
-    if extract(day from d) = 15 and private.prand(s || d || 'free') < 0.8 then
+    if extract(day from d) = 15 and pulsehub_private.prand(s || d || 'free') < 0.8 then
       insert into public.transactions (user_id, account_id, category_id, kind, amount, description, occurred_on)
       values (p_user, acc_main, (cat ->> 'Freelance')::uuid, 'income',
-              round((600 + private.prand(s || d || 'freeamt') * 1400)::numeric, 0), 'Freelance design project', d);
+              round((600 + pulsehub_private.prand(s || d || 'freeamt') * 1400)::numeric, 0), 'Freelance design project', d);
     end if;
     if extract(day from d) = 28 then
       insert into public.transactions (user_id, account_id, category_id, kind, amount, description, occurred_on)
@@ -212,7 +246,7 @@ begin
       insert into public.transactions (user_id, account_id, category_id, kind, amount, description, occurred_on)
       values
         (p_user, acc_main, (cat ->> 'Utilities')::uuid, 'expense',
-         round((160 + private.prand(s || d || 'util') * 90)::numeric, 2), 'Electricity and water', d),
+         round((160 + pulsehub_private.prand(s || d || 'util') * 90)::numeric, 2), 'Electricity and water', d),
         (p_user, acc_card, (cat ->> 'Utilities')::uuid, 'expense', 129, 'Home internet', d);
     end if;
     if extract(day from d) = 8 then
@@ -227,39 +261,39 @@ begin
     end if;
 
     -- Variable spending; low-mood days lean toward dining and shopping
-    if private.prand(s || d || 'groc') < 0.30 then
+    if pulsehub_private.prand(s || d || 'groc') < 0.30 then
       insert into public.transactions (user_id, account_id, category_id, kind, amount, description, occurred_on)
       values (p_user, acc_main, (cat ->> 'Groceries')::uuid, 'expense',
-              round((55 + private.prand(s || d || 'grocamt') * 140)::numeric, 2), 'Weekly groceries', d);
+              round((55 + pulsehub_private.prand(s || d || 'grocamt') * 140)::numeric, 2), 'Weekly groceries', d);
     end if;
-    if private.prand(s || d || 'dine') < (case when low_mood then 0.85 else 0.5 end) then
+    if pulsehub_private.prand(s || d || 'dine') < (case when low_mood then 0.85 else 0.5 end) then
       insert into public.transactions (user_id, account_id, category_id, kind, amount, description, occurred_on)
       values (p_user, acc_main, (cat ->> 'Dining')::uuid, 'expense',
-              round((12 + private.prand(s || d || 'dineamt') * case when low_mood then 70 else 38 end)::numeric, 2),
-              (array['Lunch', 'Coffee', 'Dinner out', 'Food delivery'])[1 + floor(private.prand(s || d || 'dinek') * 4)::int], d);
+              round((12 + pulsehub_private.prand(s || d || 'dineamt') * case when low_mood then 70 else 38 end)::numeric, 2),
+              (array['Lunch', 'Coffee', 'Dinner out', 'Food delivery'])[1 + floor(pulsehub_private.prand(s || d || 'dinek') * 4)::int], d);
     end if;
-    if extract(isodow from d) between 1 and 5 and private.prand(s || d || 'trans') < 0.7 then
+    if extract(isodow from d) between 1 and 5 and pulsehub_private.prand(s || d || 'trans') < 0.7 then
       insert into public.transactions (user_id, account_id, category_id, kind, amount, description, occurred_on)
       values (p_user, acc_wallet, (cat ->> 'Transport')::uuid, 'expense',
-              round((6 + private.prand(s || d || 'transamt') * 22)::numeric, 2),
-              (array['Ride share', 'Train fare', 'Fuel', 'Parking'])[1 + floor(private.prand(s || d || 'transk') * 4)::int], d);
+              round((6 + pulsehub_private.prand(s || d || 'transamt') * 22)::numeric, 2),
+              (array['Ride share', 'Train fare', 'Fuel', 'Parking'])[1 + floor(pulsehub_private.prand(s || d || 'transk') * 4)::int], d);
     end if;
-    if extract(isodow from d) in (5, 6, 7) and private.prand(s || d || 'ent') < 0.4 then
+    if extract(isodow from d) in (5, 6, 7) and pulsehub_private.prand(s || d || 'ent') < 0.4 then
       insert into public.transactions (user_id, account_id, category_id, kind, amount, description, occurred_on)
       values (p_user, acc_card, (cat ->> 'Entertainment')::uuid, 'expense',
-              round((25 + private.prand(s || d || 'entamt') * 70)::numeric, 2),
-              (array['Cinema', 'Concert tickets', 'Bowling', 'Board game cafe'])[1 + floor(private.prand(s || d || 'entk') * 4)::int], d);
+              round((25 + pulsehub_private.prand(s || d || 'entamt') * 70)::numeric, 2),
+              (array['Cinema', 'Concert tickets', 'Bowling', 'Board game cafe'])[1 + floor(pulsehub_private.prand(s || d || 'entk') * 4)::int], d);
     end if;
-    if private.prand(s || d || 'shop') < (case when low_mood then 0.3 else 0.08 end) then
+    if pulsehub_private.prand(s || d || 'shop') < (case when low_mood then 0.3 else 0.08 end) then
       insert into public.transactions (user_id, account_id, category_id, kind, amount, description, occurred_on)
       values (p_user, acc_card, (cat ->> 'Shopping')::uuid, 'expense',
-              round((40 + private.prand(s || d || 'shopamt') * 220)::numeric, 2),
-              (array['Clothing', 'Home goods', 'Gadgets', 'Books'])[1 + floor(private.prand(s || d || 'shopk') * 4)::int], d);
+              round((40 + pulsehub_private.prand(s || d || 'shopamt') * 220)::numeric, 2),
+              (array['Clothing', 'Home goods', 'Gadgets', 'Books'])[1 + floor(pulsehub_private.prand(s || d || 'shopk') * 4)::int], d);
     end if;
-    if private.prand(s || d || 'health') < 0.05 then
+    if pulsehub_private.prand(s || d || 'health') < 0.05 then
       insert into public.transactions (user_id, account_id, category_id, kind, amount, description, occurred_on)
       values (p_user, acc_main, (cat ->> 'Health')::uuid, 'expense',
-              round((30 + private.prand(s || d || 'healthamt') * 120)::numeric, 2), 'Pharmacy', d);
+              round((30 + pulsehub_private.prand(s || d || 'healthamt') * 120)::numeric, 2), 'Pharmacy', d);
     end if;
   end loop;
 
@@ -296,15 +330,18 @@ begin
     return jsonb_build_object('seeded', false, 'reason', 'account_has_data');
   end if;
 
-  perform private.generate_demo_data(uid, public.user_today());
+  perform pulsehub_private.generate_demo_data(uid, public.user_today());
   update public.profiles set demo_seeded_at = now() where id = uid;
   return jsonb_build_object('seeded', true);
 end;
 $$;
 
-revoke execute on function private.ensure_default_categories(uuid) from public, anon, authenticated;
-revoke execute on function private.handle_new_user() from public, anon, authenticated;
-revoke execute on function private.generate_demo_data(uuid, date) from public, anon, authenticated;
-revoke execute on function private.prand(text) from public, anon, authenticated;
+revoke execute on function pulsehub_private.ensure_default_categories(uuid) from public, anon, authenticated;
+revoke execute on function pulsehub_private.handle_new_user() from public, anon, authenticated;
+revoke execute on function pulsehub_private.bootstrap_user(uuid, jsonb) from public, anon, authenticated;
+revoke execute on function public.pulsehub_ensure_profile() from public, anon;
+grant execute on function public.pulsehub_ensure_profile() to authenticated;
+revoke execute on function pulsehub_private.generate_demo_data(uuid, date) from public, anon, authenticated;
+revoke execute on function pulsehub_private.prand(text) from public, anon, authenticated;
 revoke execute on function public.seed_demo_data() from public, anon;
 grant execute on function public.seed_demo_data() to authenticated;

@@ -19,7 +19,12 @@ export async function requireUser() {
 
 export async function getProfile() {
   const ctx = await requireUser();
-  const { data: profile } = await ctx.supabase.from("profiles").select("*").eq("id", ctx.userId).maybeSingle();
+  let { data: profile } = await ctx.supabase.from("profiles").select("*").eq("id", ctx.userId).maybeSingle();
+  if (!profile) {
+    // First visit by a user who signed up elsewhere on the same Supabase project
+    await ctx.supabase.rpc("pulsehub_ensure_profile");
+    ({ data: profile } = await ctx.supabase.from("profiles").select("*").eq("id", ctx.userId).maybeSingle());
+  }
   const fallback: Profile = {
     id: ctx.userId,
     full_name: null,

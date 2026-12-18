@@ -21,7 +21,7 @@ begin
     '00000000-0000-0000-0000-000000000000', demo_id, 'authenticated', 'authenticated',
     'demo@pulsehub.local', extensions.crypt('pulsehub-demo', extensions.gen_salt('bf')), now(),
     '{"provider":"email","providers":["email"]}',
-    '{"full_name":"Demo User","currency":"MYR","timezone":"Asia/Kuala_Lumpur"}',
+    '{"app":"pulsehub","full_name":"Demo User","currency":"MYR","timezone":"Asia/Kuala_Lumpur"}',
     now(), now(), '', '', '', ''
   );
 
@@ -33,7 +33,7 @@ begin
   );
 
   -- the signup trigger has created the profile, categories and first account
-  perform private.generate_demo_data(demo_id, (now() at time zone 'Asia/Kuala_Lumpur')::date);
+  perform pulsehub_private.generate_demo_data(demo_id, (now() at time zone 'Asia/Kuala_Lumpur')::date);
   update public.profiles set demo_seeded_at = now() where id = demo_id;
 end;
 $$;

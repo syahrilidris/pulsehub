@@ -67,7 +67,7 @@ export async function signUp(_prev: ActionResult, formData: FormData): Promise<A
     password,
     options: {
       emailRedirectTo: `${await siteOrigin()}/auth/callback?next=/`,
-      data: { full_name: fullName, currency, timezone },
+      data: { app: "pulsehub", full_name: fullName, currency, timezone },
     },
   });
   if (error) return { ok: false, error: error.message };

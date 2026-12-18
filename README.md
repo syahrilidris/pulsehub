@@ -45,6 +45,15 @@ Every table references `auth.users(id) ON DELETE CASCADE`, has RLS enabled, and 
 
 Child tables use composite foreign keys (`(account_id, user_id) → accounts(id, user_id)` and similar), so a user can't attach rows to another user's account, category or habit even though foreign-key checks bypass RLS. Reporting functions and the `account_balances` view run as the caller (`security invoker`), so RLS still applies. The demo generator lives in a non-exposed `private` schema.
 
+### Sharing a Supabase project with another app
+
+PulseHub is designed to live alongside another app in the same Supabase project (it currently shares `bintangclass-db`):
+
+- Internal functions live in their own `pulsehub_private` schema, so they never overwrite another app's `private` helpers.
+- The signup trigger (`pulsehub_on_auth_user_created`) only bootstraps users whose metadata has `app = "pulsehub"`, which PulseHub's sign-up form sets. Users who signed up through the other app get their PulseHub profile, default categories and first account lazily, the first time they open PulseHub (`public.pulsehub_ensure_profile()`).
+- Auth users are shared: an account from the other app can sign in to PulseHub, and the other way round.
+- Auth email templates and the Site URL are project-wide, so add PulseHub's callback URLs to the redirect allow list (below) rather than changing the Site URL.
+
 The app only ever uses the **publishable (anon) key**. The service-role or secret key is not read anywhere and must never be added to `NEXT_PUBLIC_*` variables.
 
 ## Local development
@@ -88,7 +97,7 @@ In the Supabase dashboard, open **Authentication → URL Configuration** and set
 
 | Setting | Value |
 | --- | --- |
-| Site URL | `https://<your-production-domain>` |
+| Site URL | `https://<your-production-domain>` (if the project is shared, leave the other app's Site URL and only add the redirect URLs) |
 | Redirect URLs | `https://<your-production-domain>/auth/callback` |
 | | `https://*-<your-vercel-team-slug>.vercel.app/auth/callback` (Preview Deployments) |
 | | `http://localhost:3000/auth/callback` (local development) |

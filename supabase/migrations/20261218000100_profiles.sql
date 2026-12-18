@@ -1,11 +1,11 @@
 -- PulseHub: profiles + shared helpers
 -- Every table in PulseHub is owned by a row in auth.users and protected by RLS.
 
-create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
+create schema if not exists pulsehub_private;
+revoke all on schema pulsehub_private from public, anon, authenticated;
 
 -- Keeps updated_at current on any table that has the column.
-create or replace function private.touch_updated_at()
+create or replace function pulsehub_private.touch_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -33,7 +33,7 @@ comment on table public.profiles is 'One row per auth user: display name, curren
 
 create trigger profiles_touch_updated_at
   before update on public.profiles
-  for each row execute function private.touch_updated_at();
+  for each row execute function pulsehub_private.touch_updated_at();
 
 alter table public.profiles enable row level security;
 

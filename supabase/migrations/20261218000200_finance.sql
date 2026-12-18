@@ -76,13 +76,13 @@ create index budgets_category_idx on public.budgets (category_id);
 create index savings_goals_user_idx on public.savings_goals (user_id);
 
 create trigger accounts_touch before update on public.accounts
-  for each row execute function private.touch_updated_at();
+  for each row execute function pulsehub_private.touch_updated_at();
 create trigger transactions_touch before update on public.transactions
-  for each row execute function private.touch_updated_at();
+  for each row execute function pulsehub_private.touch_updated_at();
 create trigger budgets_touch before update on public.budgets
-  for each row execute function private.touch_updated_at();
+  for each row execute function pulsehub_private.touch_updated_at();
 create trigger savings_goals_touch before update on public.savings_goals
-  for each row execute function private.touch_updated_at();
+  for each row execute function pulsehub_private.touch_updated_at();
 
 -- RLS: owner-only access on every finance table
 do $$
