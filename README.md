@@ -1,3 +1,96 @@
 # PulseHub
 
-Personal finance, wellness habits and unified analytics. See the `feat/pulsehub-v1` pull request for the first version.
+PulseHub is one dashboard for **personal finance**, **wellness & habits** and **unified analytics**. It is built with the Next.js App Router (TypeScript), Supabase Auth, and Supabase Postgres with Row Level Security, and it deploys to Vercel.
+
+| Module | What you get |
+| --- | --- |
+| Overview (`/`) | Net worth, monthly cashflow, best active habit streak, 7-day average sleep, today's habits, recent transactions, a cross-module trend chart and a quick-add modal (transaction, habit toggle, workout) |
+| Finance (`/finance`) | Account cards with live balances, income vs expense chart, budget bars (warning at 85% or more, alert over 100%), a filterable and paginated transactions table, savings goals and CSV export |
+| Wellness (`/wellness`) | Optimistic daily habit checklist with streaks, check-in sliders (mood, energy, sleep, water, journal note), workout log and weekly chart |
+| Analytics (`/analytics`) | 7d / 30d / 90d selector, cumulative cashflow and savings-rate charts, expense donut, habit heatmap, correlation scatter (spending vs mood, sleep vs habits, sleep vs mood) and CSV downloads |
+| Settings (`/settings`) | Profile, currency, timezone, dark/light/system theme, guarded sample-data loader |
+
+## Stack
+
+- Next.js 16 App Router with Cache Components (authenticated content streams in behind `<Suspense>` with skeletons)
+- `@supabase/ssr` cookie sessions: `createServerClient` in `src/lib/supabase/server.ts`, `createBrowserClient` in `src/lib/supabase/client.ts`, session refresh in `src/proxy.ts` (Next 16's name for middleware)
+- Server Actions with Zod validation and `revalidatePath` in `src/actions/`
+- Tailwind CSS v4, shadcn/ui-style primitives on Radix (`src/components/ui/`), Recharts, Sonner toasts, next-themes
+- Postgres functions for the heavy lifting: `monthly_finance_summary`, `budget_progress`, `habit_streaks`, `set_habit_log`, `daily_metrics`, `cross_domain_summary`, `seed_demo_data`
+
+```
+src/
+  app/(auth)/login, register     sign-in and sign-up
+  app/auth/callback/route.ts     email confirmation / PKCE code exchange
+  app/(app)/                     protected dashboard: /, finance, wellness, analytics, settings
+  app/api/health/route.ts        health check
+  app/api/analytics/export/      authenticated CSV export (?module=finance|wellness&range=7d|30d|90d|all)
+  actions/                       server actions: auth, finance, wellness, profile
+  components/                    ui primitives, charts, quick-add, page sections
+  lib/supabase/                  client.ts, server.ts, middleware.ts
+  lib/data.ts                    server-only data loaders
+supabase/
+  migrations/                    schema, RLS, functions, signup trigger, demo generator
+  seed.sql                       local demo user + 90 days of deterministic data
+```
+
+## Database and security
+
+Every table references `auth.users(id) ON DELETE CASCADE`, has RLS enabled, and has `SELECT`, `INSERT`, `UPDATE` and `DELETE` policies scoped to `auth.uid()`:
+
+- `profiles` (auto-created on signup by a trigger, along with default categories and a first account)
+- Finance: `accounts`, `categories`, `transactions`, `budgets`, `savings_goals`
+- Wellness: `habits`, `habit_logs` (unique on `habit_id, logged_date`, so toggles are idempotent), `wellness_checkins`, `workouts`
+- Analytics: `analytics_events` (module, event name, JSONB properties), written by server actions and the CSV export
+
+Child tables use composite foreign keys (`(account_id, user_id) → accounts(id, user_id)` and similar), so a user can't attach rows to another user's account, category or habit even though foreign-key checks bypass RLS. Reporting functions and the `account_balances` view run as the caller (`security invoker`), so RLS still applies. The demo generator lives in a non-exposed `private` schema.
+
+The app only ever uses the **publishable (anon) key**. The service-role or secret key is not read anywhere and must never be added to `NEXT_PUBLIC_*` variables.
+
+## Local development
+
+```bash
+cp .env.example .env.local          # fill in your Supabase URL and publishable key
+npm install
+npm run dev
+```
+
+With the Supabase CLI and Docker you can run everything locally:
+
+```bash
+npx supabase start                  # local stack, applies migrations and seed.sql
+npx supabase status                 # shows the local URL and publishable key for .env.local
+```
+
+The seed creates `demo@pulsehub.local` / `pulsehub-demo` with 90 days of sample data. **Don't run `seed.sql` against production**: it creates a user with a known password. On a hosted project, new users can load the same sample data once from the Overview or Settings page (`seed_demo_data()` refuses if the account already has data or was seeded before).
+
+Apply migrations to a hosted project with `npx supabase link --project-ref <ref>` and `npx supabase db push`.
+
+### Checks
+
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```
+
+## Deploying on Vercel
+
+1. Import the GitHub repo into Vercel (framework preset: Next.js).
+2. Add these environment variables for **Production** and **Preview**:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+3. Every pull request gets a Preview Deployment. `GET /api/health` reports `supabaseConfigured: true` when the variables are set.
+
+### Supabase Auth redirect URLs
+
+In the Supabase dashboard, open **Authentication → URL Configuration** and set:
+
+| Setting | Value |
+| --- | --- |
+| Site URL | `https://<your-production-domain>` |
+| Redirect URLs | `https://<your-production-domain>/auth/callback` |
+| | `https://*-<your-vercel-team-slug>.vercel.app/auth/callback` (Preview Deployments) |
+| | `http://localhost:3000/auth/callback` (local development) |
+
+Sign-up emails link to `/auth/callback?next=/`, which exchanges the code (PKCE) or verifies the `token_hash`, sets the session cookie and redirects into the app. If email confirmation is turned off, sign-up signs the user in immediately.
