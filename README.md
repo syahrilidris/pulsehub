@@ -1,6 +1,8 @@
-# PulseHub
+# Bintang Finance
 
-PulseHub is one dashboard for **personal finance**, **wellness & habits** and **unified analytics**. It is built with the Next.js App Router (TypeScript), Supabase Auth, and Supabase Postgres with Row Level Security, and it deploys to Vercel.
+Bintang Finance is one dashboard for **personal finance**, **wellness & habits** and **unified analytics**. It is built with the Next.js App Router (TypeScript), Supabase Auth, and Supabase Postgres with Row Level Security, and it deploys to Vercel.
+
+Live at **https://finance.bintangkids.com**.
 
 | Module | What you get |
 | --- | --- |
@@ -47,12 +49,12 @@ Child tables use composite foreign keys (`(account_id, user_id) → accounts(id,
 
 ### Sharing a Supabase project with another app
 
-PulseHub is designed to live alongside another app in the same Supabase project (it currently shares `bintangclass-db`):
+Bintang Finance is designed to live alongside another app in the same Supabase project (it currently shares `bintangclass-db`):
 
 - Internal functions live in their own `pulsehub_private` schema, so they never overwrite another app's `private` helpers.
-- The signup trigger (`pulsehub_on_auth_user_created`) only bootstraps users whose metadata has `app = "pulsehub"`, which PulseHub's sign-up form sets. Users who signed up through the other app get their PulseHub profile, default categories and first account lazily, the first time they open PulseHub (`public.pulsehub_ensure_profile()`).
-- Auth users are shared: an account from the other app can sign in to PulseHub, and the other way round.
-- Auth email templates and the Site URL are project-wide, so add PulseHub's callback URLs to the redirect allow list (below) rather than changing the Site URL.
+- The signup trigger (`pulsehub_on_auth_user_created`) only bootstraps users whose metadata has `app = "pulsehub"`, which Bintang Finance's sign-up form sets. Users who signed up through the other app get their Bintang Finance profile, default categories and first account lazily, the first time they open Bintang Finance (`public.pulsehub_ensure_profile()`).
+- Auth users are shared: an account from the other app can sign in to Bintang Finance, and the other way round.
+- Auth email templates and the Site URL are project-wide, so add Bintang Finance's callback URLs to the redirect allow list (below) rather than changing the Site URL.
 
 The app only ever uses the **publishable (anon) key**. The service-role or secret key is not read anywhere and must never be added to `NEXT_PUBLIC_*` variables.
 

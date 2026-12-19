@@ -7,7 +7,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "PulseHub", template: "%s · PulseHub" },
+  title: { default: "Bintang Finance", template: "%s · Bintang Finance" },
   description: "Personal finance, wellness habits and unified analytics in one dashboard.",
 };
 

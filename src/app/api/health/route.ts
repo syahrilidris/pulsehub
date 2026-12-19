@@ -6,7 +6,7 @@ export async function GET() {
   return NextResponse.json(
     {
       status: "ok",
-      service: "pulsehub",
+      service: "bintang-finance",
       time: new Date().toISOString(),
       supabaseConfigured: isSupabaseConfigured(),
       commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,

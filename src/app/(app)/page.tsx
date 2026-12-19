@@ -44,7 +44,7 @@ async function Overview() {
               <div>
                 <p className="font-medium">Welcome{firstName ? `, ${firstName}` : ""}!</p>
                 <p className="text-sm text-muted-foreground">
-                  Start by adding a transaction or a habit, or explore PulseHub with realistic sample data. Sample data can
+                  Start by adding a transaction or a habit, or explore Bintang Finance with realistic sample data. Sample data can
                   only be loaded once, into an empty account.
                 </p>
               </div>

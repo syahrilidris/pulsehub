@@ -26,7 +26,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         }
       />
       <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur lg:px-8">
-        <Link href="/" className="rounded-lg lg:hidden" aria-label="PulseHub home">
+        <Link href="/" className="rounded-lg lg:hidden" aria-label="Bintang Finance home">
           <Logo showText={false} />
         </Link>
         <div className="flex-1" />

@@ -97,7 +97,7 @@ export async function GET(request: NextRequest) {
   return new NextResponse(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="pulsehub-${module}-${range}-${today}.csv"`,
+      "Content-Disposition": `attachment; filename="bintang-finance-${module}-${range}-${today}.csv"`,
       "Cache-Control": "private, no-store",
     },
   });

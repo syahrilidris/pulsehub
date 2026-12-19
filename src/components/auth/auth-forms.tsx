@@ -73,7 +73,7 @@ export function LoginForm() {
             Sign in
           </Button>
           <p className="text-center text-sm text-muted-foreground">
-            New to PulseHub?{" "}
+            New to Bintang Finance?{" "}
             <Link href="/register" className="font-medium text-primary underline-offset-4 hover:underline">
               Create an account
             </Link>
