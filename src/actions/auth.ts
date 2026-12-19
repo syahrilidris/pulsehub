@@ -74,6 +74,15 @@ export async function signUp(_prev: ActionResult, formData: FormData): Promise<A
 
   // With email confirmation turned off, Supabase returns a session right away.
   if (data.session) redirect("/?welcome=1");
+  // Supabase answers a sign-up for an existing email with a user that has no
+  // identities and sends no email. This happens for people who already have an
+  // account in another app on the same Supabase project.
+  if (data.user && data.user.identities?.length === 0) {
+    return {
+      ok: false,
+      error: "An account with this email already exists. Sign in with your existing password instead.",
+    };
+  }
   return { ok: true, message: "Check your inbox to confirm your email, then sign in." };
 }
 
