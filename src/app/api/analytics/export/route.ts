@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
     for (let page = 0; ; page++) {
       const { data, error } = await supabase
         .from("transactions")
-        .select("occurred_on, kind, amount, description, account_id, category_id")
+        .select("occurred_on, kind, amount, description, account_id, category_id, is_transfer")
         .gte("occurred_on", from)
         .order("occurred_on", { ascending: false })
         .order("id")
@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
       for (const t of data ?? []) {
         rows.push([
           t.occurred_on,
-          t.kind,
+          t.is_transfer ? "transfer" : t.kind,
           t.kind === "expense" ? -Number(t.amount) : Number(t.amount),
           t.description,
           acc.get(t.account_id) ?? "",
