@@ -7,7 +7,7 @@ Live at **https://finance.bintangkids.com**.
 | Module | What you get |
 | --- | --- |
 | Overview (`/`) | Net worth, monthly cashflow, best active habit streak, 7-day average sleep, today's habits, recent transactions, a cross-module trend chart and a quick-add modal (transaction, habit toggle, workout) |
-| Finance (`/finance`) | Account cards with live balances, income vs expense chart, budget bars (warning at 85% or more, alert over 100%), a filterable and paginated transactions table, savings goals and CSV export |
+| Finance (`/finance`) | Account cards with live balances, income vs expense chart, budget bars (warning at 85% or more, alert over 100%), a filterable and paginated transactions table, savings goals, statement import and CSV export |
 | Wellness (`/wellness`) | Optimistic daily habit checklist with streaks, check-in sliders (mood, energy, sleep, water, journal note), workout log and weekly chart |
 | Analytics (`/analytics`) | 7d / 30d / 90d selector, cumulative cashflow and savings-rate charts, expense donut, habit heatmap, correlation scatter (spending vs mood, sleep vs habits, sleep vs mood) and CSV downloads |
 | Settings (`/settings`) | Profile, currency, timezone, dark/light/system theme, guarded sample-data loader |
@@ -18,7 +18,7 @@ Live at **https://finance.bintangkids.com**.
 - `@supabase/ssr` cookie sessions: `createServerClient` in `src/lib/supabase/server.ts`, `createBrowserClient` in `src/lib/supabase/client.ts`, session refresh in `src/proxy.ts` (Next 16's name for middleware)
 - Server Actions with Zod validation and `revalidatePath` in `src/actions/`
 - Tailwind CSS v4, shadcn/ui-style primitives on Radix (`src/components/ui/`), Recharts, Sonner toasts, next-themes
-- Postgres functions for the heavy lifting: `monthly_finance_summary`, `budget_progress`, `habit_streaks`, `set_habit_log`, `daily_metrics`, `cross_domain_summary`, `seed_demo_data`
+- Postgres functions for the heavy lifting: `monthly_finance_summary`, `budget_progress`, `habit_streaks`, `set_habit_log`, `daily_metrics`, `cross_domain_summary`, `import_statement`, `seed_demo_data`
 
 ```
 src/
@@ -31,6 +31,7 @@ src/
   components/                    ui primitives, charts, quick-add, page sections
   lib/supabase/                  client.ts, server.ts, middleware.ts
   lib/data.ts                    server-only data loaders
+  lib/statements/                PDF statement readers, category suggestions and their tests
 supabase/
   migrations/                    schema, RLS, functions, signup trigger, demo generator
   seed.sql                       local demo user + 90 days of deterministic data
@@ -58,6 +59,18 @@ Bintang Finance is designed to live alongside another app in the same Supabase p
 
 The app only ever uses the **publishable (anon) key**. The service-role or secret key is not read anywhere and must never be added to `NEXT_PUBLIC_*` variables.
 
+## Importing statements
+
+**Finance → Import statement** reads a PDF statement, shows every row for checking, and saves the ones you keep.
+
+- **Supported:** Maybank savings and current account statements from Maybank2u, and Touch 'n Go card statements (the current "Customer Transactions Statement" and the older portal printout). Scans, credit card statements and Touch 'n Go eWallet history are not supported.
+- **Privacy:** the PDF is parsed in the browser with `pdfjs-dist`. The file, its password and the full account number are never sent to the server. The rows are, first to check for duplicates and then to save the ones you keep. New accounts are named with the last four digits.
+- **Checks:** each row's amount must explain the change in the running balance, and the totals must match the statement's own. Anything that doesn't add up is shown before saving.
+- **Repeat imports:** every row gets a SHA-256 fingerprint (`transactions.import_key`, unique per user), so importing the same statement twice adds nothing. Rows that look like a hand-entered transaction are flagged and left unticked.
+- **Transfers:** rows with `is_transfer` change account balances but are left out of income, spending, budgets and analytics. Card reloads, transfers to the holder's own name and refunded card holds are suggested as transfers.
+
+To support another bank, add a reader next to `src/lib/statements/maybank.ts` that returns a `Statement`, and register it in `parse.ts`. **Never commit a real statement**: tests build made-up ones from coordinates.
+
 ## Local development
 
 ```bash
@@ -82,6 +95,7 @@ Apply migrations to a hosted project with `npx supabase link --project-ref <ref>
 ```bash
 npx tsc --noEmit
 npm run lint
+npm test
 npm run build
 ```
 

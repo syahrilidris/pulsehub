@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ChevronLeft, ChevronRight, Download, Pencil, PiggyBank, Plus, Receipt, Target, Wallet } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Pencil, PiggyBank, Plus, Receipt, Target, Upload, Wallet } from "lucide-react";
 import { getFinance, parseTxFilters, TX_PAGE_SIZE } from "@/lib/data";
 import { cn, formatDate, formatMoney } from "@/lib/utils";
 import { PageHeader } from "@/components/page-header";
@@ -77,6 +77,9 @@ async function Finance({ searchParams }: { searchParams: Promise<SP> }) {
               <a href="/api/analytics/export?module=finance&range=90d" download>
                 <Download aria-hidden /> Export CSV
               </a>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/finance/import"><Upload aria-hidden /> Import statement</Link>
             </Button>
             <AddAccountDialog currency={cur} />
             <AddTransactionDialog data={txFormData} />
@@ -208,11 +211,11 @@ async function Finance({ searchParams }: { searchParams: Promise<SP> }) {
                           <td className="py-2.5 pr-3">
                             <span className="inline-flex items-center gap-1.5">
                               <span aria-hidden className="size-2 rounded-full" style={{ background: t.category?.color ?? "#94A3B8" }} />
-                              {t.category?.name ?? "Uncategorised"}
+                              {t.is_transfer ? "Transfer" : (t.category?.name ?? "Uncategorised")}
                             </span>
                           </td>
                           <td className="py-2.5 pr-3 text-muted-foreground">{t.account}</td>
-                          <td className={cn("whitespace-nowrap py-2.5 pr-3 text-right font-medium tabular-nums", t.kind === "income" && "text-success")}>
+                          <td className={cn("whitespace-nowrap py-2.5 pr-3 text-right font-medium tabular-nums", t.kind === "income" && !t.is_transfer && "text-success")}>
                             {t.kind === "income" ? "+" : "−"}{formatMoney(t.amount, cur)}
                           </td>
                           <td className="py-2.5 text-right">

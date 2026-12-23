@@ -131,14 +131,14 @@ isOneToOne: false
                   ]
                 },"transactions": {
                   Row: {
-                    "account_id": string,"amount": number,"category_id": string | null,"created_at": string,"description": string,"id": string,"kind": string,"occurred_on": string,"updated_at": string,"user_id": string
+                    "account_id": string,"amount": number,"category_id": string | null,"created_at": string,"description": string,"id": string,"import_key": string | null,"is_transfer": boolean,"kind": string,"occurred_on": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_id": string,"amount": number,"category_id"?: string | null,"created_at"?: string,"description"?: string,"id"?: string,"kind": string,"occurred_on"?: string,"updated_at"?: string,"user_id"?: string
+                    "account_id": string,"amount": number,"category_id"?: string | null,"created_at"?: string,"description"?: string,"id"?: string,"import_key"?: string | null,"is_transfer"?: boolean,"kind": string,"occurred_on"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "account_id"?: string,"amount"?: number,"category_id"?: string | null,"created_at"?: string,"description"?: string,"id"?: string,"kind"?: string,"occurred_on"?: string,"updated_at"?: string,"user_id"?: string
+                    "account_id"?: string,"amount"?: number,"category_id"?: string | null,"created_at"?: string,"description"?: string,"id"?: string,"import_key"?: string | null,"is_transfer"?: boolean,"kind"?: string,"occurred_on"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -222,6 +222,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "current_streak": number,"done_today": boolean,"habit_id": string,"longest_streak": number
             }[]
+                           },
+"import_statement":
+{ Args: { "p_account_id"?: string,"p_closing_balance"?: number,"p_closing_on"?: string,"p_new_account"?: Json,"p_rows": Json }; Returns: Json
                            },
 "monthly_finance_summary":
 { Args: { "p_months"?: number }; Returns: {

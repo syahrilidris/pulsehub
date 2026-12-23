@@ -35,7 +35,7 @@ export async function getOverview() {
     supabase.rpc("daily_metrics", { p_days: 30 }),
     supabase
       .from("transactions")
-      .select("id, kind, amount, description, occurred_on, category_id")
+      .select("id, kind, amount, description, occurred_on, category_id, is_transfer")
       .order("occurred_on", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(6),
@@ -106,7 +106,7 @@ export async function getOverview() {
 
 export type TxFilters = {
   q?: string;
-  kind?: "income" | "expense";
+  kind?: "income" | "expense" | "transfer";
   category?: string;
   account?: string;
   from?: string;
@@ -129,7 +129,7 @@ export function parseTxFilters(sp: Record<string, string | string[] | undefined>
   const q = one("q")?.slice(0, 80);
   return {
     q: q || undefined,
-    kind: kind === "income" || kind === "expense" ? kind : undefined,
+    kind: kind === "income" || kind === "expense" || kind === "transfer" ? kind : undefined,
     category: one("category") && UUID_RE.test(one("category")!) ? one("category") : undefined,
     account: one("account") && UUID_RE.test(one("account")!) ? one("account") : undefined,
     from: one("from") && DATE_RE.test(one("from")!) ? one("from") : undefined,
@@ -143,11 +143,12 @@ export async function getFinance(filters: TxFilters) {
 
   let txQuery = supabase
     .from("transactions")
-    .select("id, kind, amount, description, occurred_on, category_id, account_id", { count: "exact" })
+    .select("id, kind, amount, description, occurred_on, category_id, account_id, is_transfer", { count: "exact" })
     .order("occurred_on", { ascending: false })
     .order("created_at", { ascending: false })
     .range((filters.page - 1) * TX_PAGE_SIZE, filters.page * TX_PAGE_SIZE - 1);
-  if (filters.kind) txQuery = txQuery.eq("kind", filters.kind);
+  if (filters.kind === "transfer") txQuery = txQuery.eq("is_transfer", true);
+  else if (filters.kind) txQuery = txQuery.eq("kind", filters.kind).eq("is_transfer", false);
   if (filters.category) txQuery = txQuery.eq("category_id", filters.category);
   if (filters.account) txQuery = txQuery.eq("account_id", filters.account);
   if (filters.from) txQuery = txQuery.gte("occurred_on", filters.from);
@@ -197,6 +198,19 @@ export async function getFinance(filters: TxFilters) {
       account: accMap.get(t.account_id)?.name ?? "Unknown account",
     })),
     total: tx.count ?? 0,
+  };
+}
+
+export async function getImportData() {
+  const { supabase, profile } = await getProfile();
+  const [accounts, categories] = await Promise.all([
+    supabase.from("account_balances").select("id, name, transaction_count").eq("archived", false).order("name"),
+    supabase.from("categories").select("id, name, kind").order("name"),
+  ]);
+  return {
+    currency: profile.currency,
+    accounts: (accounts.data ?? []).map((a) => ({ id: a.id, name: a.name, transactionCount: a.transaction_count })),
+    categories: (categories.data ?? []) as { id: string; name: string; kind: "income" | "expense" }[],
   };
 }
 
@@ -270,7 +284,7 @@ export async function getAnalytics(range: RangeKey) {
   const [daily, summary, expenses, categories, heat] = await Promise.all([
     supabase.rpc("daily_metrics", { p_days: days }),
     supabase.rpc("cross_domain_summary", { p_days: days }),
-    supabase.from("transactions").select("amount, category_id").eq("kind", "expense").gte("occurred_on", from),
+    supabase.from("transactions").select("amount, category_id").eq("kind", "expense").eq("is_transfer", false).gte("occurred_on", from),
     supabase.from("categories").select("id, name, color"),
     supabase.rpc("daily_metrics", { p_days: 91 }),
   ]);

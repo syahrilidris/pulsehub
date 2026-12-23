@@ -126,10 +126,10 @@ async function Overview() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{t.description || t.category?.name || "Transaction"}</p>
                     <p className="text-xs text-muted-foreground">
-                      {t.category?.name ?? "Uncategorised"} · {formatDate(t.occurred_on)}
+                      {t.is_transfer ? "Transfer" : (t.category?.name ?? "Uncategorised")} · {formatDate(t.occurred_on)}
                     </p>
                   </div>
-                  <span className={t.kind === "income" ? "text-sm font-medium tabular-nums text-success" : "text-sm font-medium tabular-nums"}>
+                  <span className={t.kind === "income" && !t.is_transfer ? "text-sm font-medium tabular-nums text-success" : "text-sm font-medium tabular-nums"}>
                     {t.kind === "income" ? "+" : "−"}
                     {formatMoney(t.amount, cur)}
                   </span>
