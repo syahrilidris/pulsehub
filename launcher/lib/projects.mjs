@@ -26,5 +26,4 @@ export const PROJECTS = [
   { section: "other", name: "Gridline GP", url: "https://gridline-gp.vercel.app", desc: "3D open-wheel racing game.", emoji: "🏎️", tag: "Game", guide: "gridline" },
   { section: "other", name: "Meridian Membership", url: "https://onboarding-nine-liard.vercel.app", desc: "Member sign-up flow.", emoji: "🪪", guide: "meridian" },
   { section: "other", name: "HotelStaff Connect", url: "https://hotelstaff.vercel.app", desc: "Hospitality staffing.", emoji: "🏨", guide: "hotelstaff" },
-  { section: "other", name: "Tasko", url: "https://tasko-modern-task-management-seven-chi.vercel.app", desc: "Task management.", emoji: "🗂️" },
 ];
