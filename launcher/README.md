@@ -10,7 +10,7 @@ Every request goes through one function (`api/index.mjs`). Only `public/robots.t
   allows only the user ids in `OWNER_USER_IDS`. If a setting is missing, the site stays locked.
 - **Add a project:** add a line to `lib/projects.mjs`.
 - **Add a guide:** add an entry to `lib/guides.mjs`, put 1440×900 WebP screenshots in `images/`, and set
-  `guide` on the project.
+  `guide` on the project. Use `noLogin` in place of `loginNote` when the app opens without an account.
 - **Demo logins:** set `GUIDE_LOGINS` in the Vercel project settings, then redeploy. **This repository is
   public, so never commit a password or a screenshot of real data.**
 

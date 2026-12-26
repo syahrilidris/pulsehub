@@ -78,14 +78,21 @@ test("login never redirects off the site", async () => {
   }
 });
 
+test("a guide for an app without accounts shows no login box", async () => {
+  const body = await (await get("/guide/race", cookieFor(OWNER))).text();
+  assert.match(body, /No login needed/);
+  assert.doesNotMatch(body, /Demo login|No login has been added/);
+});
+
 test("guides show their login, escaped, and every screenshot exists", async () => {
   const body = await (await get("/guide/finance", cookieFor(OWNER))).text();
   assert.match(body, /demo-user/);
   assert.match(body, /pass&lt;word&gt;/);
   for (const [slug, guide] of Object.entries(GUIDES)) {
     assert.ok(PROJECTS.some((p) => p.guide === slug), slug);
+    assert.ok(guide.noLogin || guide.loginNote, slug);
     assert.equal((await get(`/guide/${slug}`, cookieFor(OWNER))).status, 200);
-    for (const s of guide.steps) assert.ok(existsSync(new URL(`../images/${s.image}.webp`, import.meta.url)), s.image);
+    for (const s of guide.steps.filter((s) => s.image)) assert.ok(existsSync(new URL(`../images/${s.image}.webp`, import.meta.url)), s.image);
   }
   assert.equal((await get("/images/finance-login.webp", cookieFor(OWNER))).headers.get("content-type"), "image/webp");
   assert.equal((await get("/images/..%2Fpackage.webp", cookieFor(OWNER))).status, 404);

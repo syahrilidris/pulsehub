@@ -1,11 +1,12 @@
 /**
  * Guide content, one entry per slug (/guide/<slug>). Screenshots live in images/ and must
  * only show sample data. Logins are never written here: they come from GUIDE_LOGINS.
+ * An app that opens without an account has `noLogin` in place of `loginNote`.
  */
 export const GUIDES = {
   finance: {
     intro: "Track accounts, budgets and savings, and see how spending lines up with your habits, sleep and mood.",
-    signIn: "/login",
+    path: "/login",
     loginNote: "The demo account holds 90 days of made-up data. It can't see your own account, and you can change anything in it.",
     steps: [
       {
@@ -49,7 +50,7 @@ export const GUIDES = {
 
   wfm: {
     intro: "Plan shifts, follow attendance and review call quality for contact-centre teams.",
-    signIn: "/login/password",
+    path: "/login/password",
     loginNote: "This login is a line manager for both sample projects. Pages under Administration need a super admin.",
     tip: "The sample schedules and attendance cover 1 July to 7 August 2026, so pages open empty for the current month. Set the month to July 2026 to see them filled in.",
     steps: [
@@ -88,7 +89,7 @@ export const GUIDES = {
 
   "demo-angular": {
     intro: "A demo portal where students apply to universities in Malaysia and admission offices review the applications.",
-    signIn: "/signin",
+    path: "/signin",
     loginNote: "There are two logins because each one opens a different side of the portal. Both only show sample data.",
     steps: [
       {
@@ -114,6 +115,298 @@ export const GUIDES = {
         text: "Sign out, then sign in with the admission login. The dashboard shows what is waiting for a decision. Use Review applications to open the queue and Manage intakes to open or close intakes.",
         image: "demo-admission",
         alt: "Admission office dashboard with totals and application statuses",
+      },
+    ],
+  },
+
+  crm: {
+    intro: "Answer customers from every channel in one inbox, keep their contact details and follow up with cases.",
+    path: "/demo",
+    noLogin: "This opens the sample workspace, where the customers are made up and nothing you change is saved. To work with real customers, sign in from the front page with your own CRM account.",
+    steps: [
+      {
+        title: "Answer from the inbox",
+        text: "Every conversation is listed on the left, whichever channel it came from. Select one to read it, see the contact on the right and write a reply. Filter by channel or tag at the top.",
+        image: "crm-inbox",
+        alt: "Inbox with a conversation list, one open message and contact details",
+      },
+      {
+        title: "Check the dashboard",
+        text: "See how many conversations need a reply, how quickly the team answers and which channels are busiest.",
+        image: "crm-dashboard",
+        alt: "Dashboard with totals, conversation volume and channel share",
+      },
+      {
+        title: "Look after contacts",
+        text: "Search, filter by channel or tag, and add a contact. A yellow button appears when two contacts look like the same person.",
+        image: "crm-contacts",
+        alt: "Contact list with company, channel, email and phone",
+      },
+      {
+        title: "Follow up with cases",
+        text: "Cases move from Open to In Progress, Waiting on Customer and Resolved. Press New case to add one, or Create case inside a conversation.",
+        image: "crm-cases",
+        alt: "Case board with cards sorted by status",
+      },
+    ],
+  },
+
+  bpm: {
+    intro: "Raise requests such as leave and expense claims, approve them and see where each one is.",
+    path: "/login",
+    loginNote: "The test users are alice (employee), bob (manager) and carol (HR and workflow admin). Their first password was created when the server was set up: it is DEMO_USER_PASSWORD in the server's .env file. Each user picks a new one at first sign-in.",
+    tip: "On 26 December 2026 the live Sign in button returned to this page without opening the login form, so check that the workflow server is running first. The screens below come from a local copy with made-up requests.",
+    steps: [
+      {
+        title: "Sign in",
+        text: "Press Sign in. The login form opens on a separate page, then brings you back.",
+        image: "bpm-login",
+        alt: "Workflow Portal sign-in page",
+      },
+      {
+        title: "Start a request",
+        text: "Choose Start a Request, pick Leave request or Expense Claims, fill in the form and press Submit request. It goes to the right approver by itself.",
+        image: "bpm-form",
+        alt: "Leave request form with type, dates, days and reason",
+      },
+      {
+        title: "Follow your request",
+        text: "Open it from My Requests. The diagram marks the current step in orange, and the page lists the details and history below.",
+        image: "bpm-request",
+        alt: "Leave request with a diagram showing it is waiting for manager approval",
+      },
+      {
+        title: "Find what needs your approval",
+        text: "My Tasks lists requests waiting for you. Ones marked Team can be handled by anyone in your group.",
+        image: "bpm-tasks",
+        alt: "My Tasks page with one task assigned to you and two offered to the team",
+      },
+      {
+        title: "Approve or reject",
+        text: "Read the details, choose Approve or Reject, add a remark and press Submit.",
+        image: "bpm-task",
+        alt: "Expense claim awaiting approval with claim items and a decision form",
+      },
+      {
+        title: "Admin: choose the approvers",
+        text: "As carol, open Groups & Approvers to set each person's line manager and head of department. Process Models is where you add or suspend a workflow.",
+        image: "bpm-people",
+        alt: "Groups and Approvers page with approvers and workflow groups",
+      },
+    ],
+  },
+
+  ticklist: {
+    intro: "Keep to-do lists with due dates, priorities, subtasks and tags.",
+    path: "/",
+    noLogin: "It opens straight away with sample tasks. Press Clear them to start with empty lists, or Keep to hold on to the samples.",
+    steps: [
+      {
+        title: "Work through a list",
+        text: "Pick a list along the top. Tap the circle to finish a task or the star to mark it as important. Press Add task at the bottom right for a new one.",
+        image: "ticklist-list",
+        alt: "Urgent list with three tasks showing due dates, priorities and tags",
+      },
+      {
+        title: "Plan by date",
+        text: "Calendar puts a dot on each day that has tasks. Select a day to see them, or press Add to put a task on that day.",
+        image: "ticklist-calendar",
+        alt: "Month calendar with the tasks for the selected day below",
+      },
+    ],
+  },
+
+  petal: {
+    intro: "Track periods, fertile days or a pregnancy, and see what is coming next.",
+    path: "/",
+    noLogin: "You can use it without an account, and what you enter then stays in that browser. To back it up or use it on another device, create an account on the Me page.",
+    steps: [
+      {
+        title: "Set it up",
+        text: "Choose what you want to track. For periods, enter when the last one started and keep the usual lengths if you are not sure.",
+        image: "petal-start",
+        alt: "Setup form with last period date, period length and cycle length",
+      },
+      {
+        title: "Check today",
+        text: "The Today page counts down to the next period and shows the fertile window and ovulation day. Press Period started on the first day of a new one.",
+        image: "petal-today",
+        alt: "Today page with a countdown, week strip and cycle summary",
+      },
+      {
+        title: "Log how you feel",
+        text: "Press Log today, tap the flow and symptoms that apply, then press Save.",
+        image: "petal-log",
+        alt: "Daily log with flow and symptom buttons",
+      },
+      {
+        title: "Look ahead in the calendar",
+        text: "Calendar colours past and expected days. Use Edit period days to correct a date.",
+        image: "petal-calendar",
+        alt: "Month calendar with period and fertile days coloured",
+      },
+      {
+        title: "Add medicines and visits",
+        text: "Health holds medicines and doctor visits. Add to calendar at the top puts the reminders in your own calendar.",
+        image: "petal-health",
+        alt: "Health page with medicines, doctor and tips tabs",
+      },
+    ],
+  },
+
+  website: {
+    intro: "The public front page, with a door each for kids, parents and teachers.",
+    path: "/",
+    noLogin: "Anyone can open this site. The apps behind the doors have their own sign-in.",
+    steps: [
+      {
+        title: "Pick a door",
+        text: "Kids opens the learning app, Parents opens Parent HQ and Teachers opens BintangClass. Features, Privacy, FAQ and Contact are at the top.",
+        image: "site-doors",
+        alt: "Front page with Kids, Parents and Teachers doors",
+      },
+    ],
+  },
+
+  "monster-defenders": {
+    intro: "A two-player game for one screen: each child guards one side of the treehouse.",
+    path: "/",
+    noLogin: "Press Play and it starts. The player names are changed in these screenshots.",
+    steps: [
+      {
+        title: "Start the game",
+        text: "Press Play. One player taps the left half and the other taps the right. On a keyboard, use A and L, Space for Mega-Blast, S to swap sides and M to mute.",
+        image: "monster-menu",
+        alt: "Start screen with the controls for the left and right player",
+      },
+      {
+        title: "Defend the treehouse",
+        text: "Tap your side when a monster comes from it. Hits fill the Mega bar at the top. When it is full, tap both sides together. The hearts at the top left show how much life is left.",
+        image: "monster-play",
+        alt: "Treehouse with two heroes, hearts, Mega bar and score",
+      },
+    ],
+  },
+
+  race: {
+    intro: "A police car race for one to four players on the same screen.",
+    path: "/",
+    noLogin: "It opens on the race setup page.",
+    steps: [
+      {
+        title: "Set up the race",
+        text: "Choose the number of players, a car, a track and the laps. For young children, turn on Auto-accelerate so they only steer. Then press Start race.",
+        image: "race-menu",
+        alt: "Setup page with players, cars, tracks and laps",
+      },
+      {
+        title: "Drive",
+        text: "Player 1 drives with W, A, S and D and uses Space for the siren and nitro. Your place and lap are at the top left. The pause button is at the top centre.",
+        image: "race-drive",
+        alt: "Police car on the start line with position, map and speed",
+      },
+    ],
+  },
+
+  "daily-card": {
+    intro: "A card a day for the kids: mindset, fun facts, riddles, notes from Dad and small games.",
+    path: "/",
+    noLogin: "It opens on the first card. The Dad button is behind a small sum so children don't open it by accident. The children's names are hidden in these screenshots.",
+    steps: [
+      {
+        title: "Read a card",
+        text: "Pick a type along the top, then press Next Card or swipe. Read to Me reads it aloud, and the heart saves it.",
+        image: "card-fact",
+        alt: "Fun fact card with Read to Me and Next Card buttons",
+      },
+      {
+        title: "Solve a riddle",
+        text: "Let them guess first, then press Tap to See Answer.",
+        image: "card-riddle",
+        alt: "Riddle card with a hidden answer",
+      },
+      {
+        title: "Play a game",
+        text: "Games has quick sums, picture words, counting and a memory game.",
+        image: "card-games",
+        alt: "Game picker with four games",
+      },
+      {
+        title: "Add your own card",
+        text: "Press Dad and solve the sum. Choose a card type, write your message and press Add card. Export JSON keeps a backup of your cards.",
+      },
+    ],
+  },
+
+  gridline: {
+    intro: "An open-wheel racing game against 19 computer drivers, or a time trial on your own.",
+    path: "/",
+    noLogin: "It opens on the race setup page.",
+    steps: [
+      {
+        title: "Choose the race",
+        text: "Pick a circuit, session, team, distance and difficulty. If you are new to it, choose Rookie and turn on Brake assist. Then press Go to the grid.",
+        image: "gridline-menu",
+        alt: "Setup page with circuits, teams, race settings and the key list",
+      },
+      {
+        title: "Race",
+        text: "Wait for the five red lights to go out, then hold W. Steer with A and D and brake with S. C changes the camera, R puts you back on the track and P pauses. A gamepad works too.",
+        image: "gridline-drive",
+        alt: "View from the car at the start with standings, speed and track map",
+      },
+    ],
+  },
+
+  meridian: {
+    intro: "A five-step membership application, with a page to check its progress.",
+    path: "/",
+    noLogin: "Applicants don't need an account. To test it, use made-up details, because the last step sends a real application.",
+    steps: [
+      {
+        title: "Enter your details",
+        text: "Name and email are required. The card at the top fills in as you type, and answers are kept on the device if you stop halfway. The next step asks for the address.",
+        image: "meridian-you",
+        alt: "First step with name and email filled in",
+      },
+      {
+        title: "Choose a membership",
+        text: "Pick Individual, Household, Concession or Corporate.",
+        image: "meridian-plan",
+        alt: "Four membership types with prices",
+      },
+      {
+        title: "Attach documents",
+        text: "Add the documents it asks for. A phone photo is fine. Use a blank picture when testing, never a real ID.",
+        image: "meridian-documents",
+        alt: "Document step asking for a photo ID",
+      },
+      {
+        title: "Check an application",
+        text: "Press Check an application at the top right, then enter the reference number and the email used to apply.",
+        image: "meridian-status",
+        alt: "Status page asking for a reference number and email",
+      },
+    ],
+  },
+
+  hotelstaff: {
+    intro: "Hotels post shifts, and hospitality workers apply for them.",
+    path: "/",
+    loginNote: "The app shows these logins on its own sign-in page. They have not been tested yet.",
+    tip: "If the demo buttons show an error, the accounts still need to be created: run SETUP_DEMO_ACCOUNTS.sql in the app's Supabase project.",
+    steps: [
+      {
+        title: "Open the sign-in window",
+        text: "Press Get Started on the front page.",
+        image: "hotelstaff-home",
+        alt: "Front page with a Get Started button",
+      },
+      {
+        title: "Pick a side",
+        text: "Press Demo Worker or Demo Hotel to sign in with one click. Workers look for shifts and apply. Hotels post shifts and accept or reject applications.",
+        image: "hotelstaff-login",
+        alt: "Sign-in window with Demo Worker and Demo Hotel buttons",
       },
     ],
   },

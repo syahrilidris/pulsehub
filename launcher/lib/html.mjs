@@ -167,8 +167,12 @@ function credentials(logins) {
 export function guidePage({ project, guide, logins, nonce }) {
   const steps = guide.steps
     .map(
-      (s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
-<img src="/images/${esc(s.image)}.webp" alt="${esc(s.alt)}" width="1440" height="900" loading="lazy"></li>`,
+      (s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>${
+        s.image
+          ? `
+<img src="/images/${esc(s.image)}.webp" alt="${esc(s.alt)}" width="1440" height="900" loading="lazy">`
+          : ""
+      }</li>`,
     )
     .join("");
   return page({
@@ -178,9 +182,14 @@ export function guidePage({ project, guide, logins, nonce }) {
     body: `<a class="back" href="/">All projects</a>
 <header><span class="emoji" aria-hidden="true">${project.emoji}</span><h1>${esc(project.name)}</h1></header>
 <p class="sub">${esc(guide.intro)}</p>
-<a class="btn primary" href="${esc(project.url + guide.signIn)}" target="_blank" rel="noopener">Open sign-in page</a>
-<h2>Demo login</h2>
-<div class="card" style="display:block">${credentials(logins)}<p class="note">${esc(guide.loginNote)}</p></div>
+<a class="btn primary" href="${esc(project.url + guide.path)}" target="_blank" rel="noopener">${guide.noLogin ? "Open app" : "Open sign-in page"}</a>
+${
+  guide.noLogin
+    ? `<h2>No login needed</h2>
+<p>${esc(guide.noLogin)}</p>`
+    : `<h2>Demo login</h2>
+<div class="card" style="display:block">${credentials(logins)}<p class="note">${esc(guide.loginNote)}</p></div>`
+}
 ${guide.tip ? `<p class="tip">${esc(guide.tip)}</p>` : ""}
 <h2>How to use it</h2>
 <ol class="steps">${steps}</ol>`,
