@@ -26,8 +26,13 @@ function headers(nonce, extra = {}) {
   };
 }
 
-const html = (body, { status = 200, nonce } = {}) =>
-  new Response(body, { status, headers: headers(nonce, { "content-type": "text/html; charset=utf-8" }) });
+function html(render, props, status = 200) {
+  const nonce = randomBytes(16).toString("base64");
+  return new Response(render({ ...props, nonce }), {
+    status,
+    headers: headers(nonce, { "content-type": "text/html; charset=utf-8" }),
+  });
+}
 
 const redirect = (location, extra) => new Response(null, { status: 303, headers: headers(null, { location, ...extra }) });
 
@@ -59,10 +64,10 @@ async function login(request, env) {
     if (email && password) userId = await checkLogin(email, password, env);
   } catch (error) {
     console.error(error.message);
-    return html(loginPage({ error: "Sign-in isn't available right now. Try again in a minute.", next, email }), { status: 503 });
+    return html(loginPage, { error: "Sign-in isn't available right now. Try again in a minute.", next, email }, 503);
   }
   if (!userId) {
-    return html(loginPage({ error: "That email and password can't open this page.", next, email }), { status: 401 });
+    return html(loginPage, { error: "That email and password can't open this page.", next, email }, 401);
   }
   return redirect(next, { "set-cookie": sessionCookie(userId, env) });
 }
@@ -71,9 +76,7 @@ export async function handle(request, env = process.env) {
   const { pathname } = new URL(request.url);
 
   if (!configured(env)) {
-    return html(messagePage({ title: "Not set up yet", text: "The sign-in settings are missing, so this site stays locked." }), {
-      status: 503,
-    });
+    return html(messagePage, { title: "Not set up yet", text: "The sign-in settings are missing, so this site stays locked." }, 503);
   }
   if (request.method === "POST") {
     if (pathname === "/login") return login(request, env);
@@ -84,16 +87,15 @@ export async function handle(request, env = process.env) {
   // Everything below this line needs a session.
   if (!signedIn(request, env)) {
     if (pathname.startsWith("/images/")) return new Response(null, { status: 401, headers: headers() });
-    return html(loginPage({ next: safeNext(pathname) }), { status: pathname === "/login" ? 200 : 401 });
+    return html(loginPage, { next: safeNext(pathname) }, pathname === "/login" ? 200 : 401);
   }
 
-  const nonce = randomBytes(16).toString("base64");
   if (pathname === "/login") return redirect("/");
-  if (pathname === "/") return html(launcherPage({ projects: PROJECTS, sections: SECTIONS, nonce }), { nonce });
+  if (pathname === "/") return html(launcherPage, { projects: PROJECTS, sections: SECTIONS });
 
   const slug = /^\/guide\/([a-z0-9-]+)$/.exec(pathname)?.[1];
   const project = slug && PROJECTS.find((p) => p.guide === slug);
-  if (project) return html(guidePage({ project, guide: GUIDES[slug], logins: loginsFor(slug, env), nonce }), { nonce });
+  if (project) return html(guidePage, { project, guide: GUIDES[slug], logins: loginsFor(slug, env) });
 
   const image = /^\/images\/([a-z0-9-]+)\.webp$/.exec(pathname)?.[1];
   if (image && IMAGE_NAMES.has(image)) {
@@ -102,5 +104,5 @@ export async function handle(request, env = process.env) {
       headers: headers(null, { "content-type": "image/webp", "cache-control": "private, max-age=3600" }),
     });
   }
-  return html(messagePage({ title: "Page not found", text: "That address isn't part of the launcher." }), { status: 404 });
+  return html(messagePage, { title: "Page not found", text: "That address isn't part of the launcher." }, 404);
 }

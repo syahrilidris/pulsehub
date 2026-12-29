@@ -7,27 +7,31 @@ const ICON =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E1B4B'/%3E%3Cpath d='M32 10l6.2 12.6 13.9 2-10 9.8 2.4 13.8L32 41.7l-12.5 6.5 2.4-13.8-10-9.8 13.9-2z' fill='%23FACC15'/%3E%3C/svg%3E";
 
 const CSS = `
-:root { --bg:#0f0d2e; --card:#1b1847; --line:#2d2970; --text:#f5f3ff; --muted:#b3afe0; --accent:#facc15; }
+:root { color-scheme:light dark; --bg:light-dark(#f6f5fc,#0f0d2e); --card:light-dark(#fff,#1b1847); --line:light-dark(#d5d1ea,#2d2970); --text:light-dark(#1e1b4b,#f5f3ff); --muted:light-dark(#5b5785,#b3afe0); --link:light-dark(#5236c9,#facc15); --accent:#facc15; --on-accent:#0f0d2e; }
+:root[data-theme=light] { color-scheme:light; }
+:root[data-theme=dark] { color-scheme:dark; }
 * { box-sizing:border-box; }
 body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; line-height:1.5; }
-main { max-width:960px; margin:0 auto; padding:40px 20px 64px; }
+main { max-width:960px; margin:0 auto; padding:16px 20px 64px; }
+nav { display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+#theme { margin-left:auto; }
+nav form { order:1; }
 header { display:flex; align-items:center; gap:14px; margin-bottom:8px; }
 header svg { width:44px; height:44px; flex:none; }
-header form { margin-left:auto; }
 h1 { font-size:28px; margin:0; line-height:1.2; }
 .sub { color:var(--muted); margin:0 0 28px; }
-a { color:var(--accent); }
-:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+a { color:var(--link); }
+:focus-visible { outline:2px solid var(--link); outline-offset:2px; }
 input { width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:16px; }
 .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:8px 16px; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--text); font:600 14px/1.2 inherit; font-family:inherit; text-decoration:none; cursor:pointer; }
-.btn:hover { border-color:var(--accent); }
-.btn.primary { background:var(--accent); border-color:var(--accent); color:var(--bg); }
+.btn:hover { border-color:var(--link); }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
 .card { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
 .top { display:flex; align-items:center; gap:10px; }
 .emoji { font-size:26px; }
 .name { font-weight:650; font-size:17px; line-height:1.25; }
-.tag { margin-left:auto; font-size:12px; font-weight:600; color:var(--bg); background:var(--accent); border-radius:999px; padding:2px 8px; }
+.tag { margin-left:auto; font-size:12px; font-weight:600; color:var(--on-accent); background:var(--accent); border-radius:999px; padding:2px 8px; }
 .desc { color:var(--muted); font-size:14px; margin:8px 0 6px; }
 .url { font-size:13px; color:var(--muted); font-family:ui-monospace,Menlo,monospace; overflow-wrap:anywhere; margin-bottom:14px; }
 .actions { display:flex; gap:8px; align-items:center; margin-top:auto; }
@@ -37,8 +41,8 @@ footer { margin-top:32px; color:var(--muted); font-size:13px; }
 .login { max-width:380px; margin:10vh auto 0; }
 .login .card { gap:14px; }
 label { display:block; font-size:14px; font-weight:600; margin-bottom:6px; }
-.error { color:#fecaca; background:#4c1130; border-radius:10px; padding:10px 14px; margin:0; font-size:14px; }
-.back { display:inline-block; margin-bottom:20px; font-size:14px; }
+.error { color:light-dark(#991b1b,#fecaca); background:light-dark(#fee2e2,#4c1130); border-radius:10px; padding:10px 14px; margin:0; font-size:14px; }
+.back { font-size:14px; }
 .cred { display:grid; grid-template-columns:90px 1fr auto; gap:8px 12px; align-items:center; font-size:15px; }
 .cred + .cred { margin-top:18px; padding-top:18px; border-top:1px solid var(--line); }
 .cred h3 { grid-column:1/-1; margin:0; font-size:15px; }
@@ -49,14 +53,36 @@ label { display:block; font-size:14px; font-weight:600; margin-bottom:6px; }
 .steps { list-style:none; counter-reset:step; margin:0; padding:0; }
 .steps li { counter-increment:step; margin:0 0 36px; }
 .steps h3 { font-size:17px; margin:0 0 4px; }
-.steps h3::before { content:counter(step) ". "; color:var(--accent); }
+.steps h3::before { content:counter(step) ". "; color:var(--link); }
 .steps p { margin:0 0 12px; max-width:68ch; }
 .steps img { display:block; width:100%; height:auto; border-radius:12px; border:1px solid var(--line); }
 [hidden] { display:none !important; }
 @media (max-width:520px) { .cred { grid-template-columns:1fr auto; } .cred span { grid-column:1/-1; margin-bottom:-8px; } }
 `;
 
-const page = ({ title, body, nonce, script = "" }) => `<!doctype html>
+// Runs before the first paint, so a saved choice never flashes the other mode.
+const THEME_INIT = `try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}`;
+
+// With no saved choice the site follows the device. Switching back to the device's mode clears the choice.
+const THEME_SCRIPT = `
+const theme = document.getElementById("theme"), device = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => (document.documentElement.dataset.theme ?? (device.matches ? "dark" : "light")) === "dark";
+const labelTheme = () => (theme.textContent = isDark() ? "Light mode" : "Dark mode");
+theme.addEventListener("click", () => {
+  const next = isDark() ? "light" : "dark", root = document.documentElement;
+  if ((next === "dark") === device.matches) delete root.dataset.theme;
+  else root.dataset.theme = next;
+  try {
+    if (root.dataset.theme) localStorage.setItem("theme", next);
+    else localStorage.removeItem("theme");
+  } catch {}
+  labelTheme();
+});
+device.addEventListener("change", labelTheme);
+labelTheme();
+theme.hidden = false;`;
+
+const page = ({ title, body, nonce, nav = "", script = "" }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -65,18 +91,22 @@ const page = ({ title, body, nonce, script = "" }) => `<!doctype html>
 <title>${esc(title)}</title>
 <link rel="icon" href="${ICON}">
 <style>${CSS}</style>
+<script nonce="${nonce}">${THEME_INIT}</script>
 </head>
 <body>
-<main>${body}</main>
-${script && `<script nonce="${nonce}">${script}</script>`}
+<main>
+<nav>${nav}<button class="btn" id="theme" type="button" hidden></button></nav>
+${body}</main>
+<script nonce="${nonce}">${THEME_SCRIPT}${script}</script>
 </body>
 </html>`;
 
 const SIGN_OUT = '<form method="post" action="/logout"><button class="btn">Sign out</button></form>';
 
-export function loginPage({ error, next = "/", email = "" }) {
+export function loginPage({ error, next = "/", email = "", nonce }) {
   return page({
     title: "Sign in | Bintang Projects",
+    nonce,
     body: `<div class="login">
 <header>${LOGO}<h1>Bintang Projects</h1></header>
 <p class="sub">Sign in with your Bintang account.</p>
@@ -131,7 +161,8 @@ export function launcherPage({ projects, sections, nonce }) {
     title: "Bintang Projects",
     nonce,
     script: FILTER_SCRIPT,
-    body: `<header>${LOGO}<h1>Bintang Projects</h1>${SIGN_OUT}</header>
+    nav: SIGN_OUT,
+    body: `<header>${LOGO}<h1>Bintang Projects</h1></header>
 <p class="sub">Open any project, or read its guide for the steps and the demo login.</p>
 <input id="q" type="search" placeholder="Filter projects" aria-label="Filter projects" autofocus>
 ${blocks}
@@ -179,8 +210,8 @@ export function guidePage({ project, guide, logins, nonce }) {
     title: `${project.name} guide`,
     nonce,
     script: COPY_SCRIPT,
-    body: `<a class="back" href="/">All projects</a>
-<header><span class="emoji" aria-hidden="true">${project.emoji}</span><h1>${esc(project.name)}</h1></header>
+    nav: '<a class="back" href="/">All projects</a>',
+    body: `<header><span class="emoji" aria-hidden="true">${project.emoji}</span><h1>${esc(project.name)}</h1></header>
 <p class="sub">${esc(guide.intro)}</p>
 <a class="btn primary" href="${esc(project.url + guide.path)}" target="_blank" rel="noopener">${guide.noLogin ? "Open app" : "Open sign-in page"}</a>
 ${
@@ -196,6 +227,6 @@ ${guide.tip ? `<p class="tip">${esc(guide.tip)}</p>` : ""}
   });
 }
 
-export function messagePage({ title, text }) {
-  return page({ title, body: `<h1>${esc(title)}</h1><p class="sub">${esc(text)}</p><a href="/">All projects</a>` });
+export function messagePage({ title, text, nonce }) {
+  return page({ title, nonce, body: `<h1>${esc(title)}</h1><p class="sub">${esc(text)}</p><a href="/">All projects</a>` });
 }

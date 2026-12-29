@@ -71,6 +71,17 @@ test("only an owner's correct password signs in", async () => {
   assert.equal((await post({ email: "a@b.c", password: "p" })).status, 503);
 });
 
+test("every page has the light and dark switch, and its scripts are allowed to run", async () => {
+  const pages = [await get("/"), await get("/", cookieFor(OWNER)), await get("/guide/race", cookieFor(OWNER)), await get("/nope", cookieFor(OWNER))];
+  for (const res of pages) {
+    const body = await res.text();
+    const nonce = /script-src 'nonce-([^']+)'/.exec(res.headers.get("content-security-policy"))[1];
+    assert.match(body, /id="theme"/);
+    const scripts = [...body.matchAll(/<script nonce="([^"]*)"/g)].map((m) => m[1]);
+    assert.deepEqual(scripts, [nonce, nonce]);
+  }
+});
+
 test("login never redirects off the site", async () => {
   authReturns(200, { user: { id: OWNER } });
   for (const next of ["https://evil.test", "//evil.test", "/guide/../x", "/guide/nope", "/guide/constructor"]) {
