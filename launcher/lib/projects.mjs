@@ -21,6 +21,7 @@ export const PROJECTS = [
   { section: "main", name: "Dad's Daily Card", url: "https://card.bintangkids.com", desc: "Daily card.", emoji: "💌", guide: "daily-card" },
 
   { section: "other", name: "Study in Malaysia (Angular demo)", url: "https://web-demo-psi-jade.vercel.app", desc: "University application portal, for students and admission offices.", emoji: "🎓", tag: "Demo", guide: "demo-angular" },
+  { section: "other", name: "AlumniConnect", url: "https://alumniconnect-three-opal.vercel.app", desc: "University alumni network, for graduates and the alumni office.", emoji: "🤝", tag: "Demo", guide: "alumniconnect" },
   { section: "other", name: "BPM Portal", url: "https://bpm-portal.vercel.app", desc: "Requests, approvals and workflows.", emoji: "📋", guide: "bpm" },
   { section: "other", name: "Petal", url: "https://petal-tracker-one.vercel.app", desc: "Period, ovulation and pregnancy tracker.", emoji: "🌸", guide: "petal" },
   { section: "other", name: "Gridline GP", url: "https://gridline-gp.vercel.app", desc: "3D open-wheel racing game.", emoji: "🏎️", tag: "Game", guide: "gridline" },

@@ -119,6 +119,44 @@ export const GUIDES = {
     ],
   },
 
+  alumniconnect: {
+    intro: "Keep graduates in touch through a directory, mentoring, jobs, events and giving, with an alumni office that runs it.",
+    path: "/signin",
+    noLogin: "Pick one of the demo accounts on the sign-in page. All the people are made up, and changes stay in your own browser. Anyone with the link can open it, so don't enter real alumni details.",
+    steps: [
+      {
+        title: "Choose an account",
+        text: "Pick Aina Rashid to see the member side, or Alumni Office to see the staff side. Reset the sample data puts everything back to the start.",
+        image: "alumni-signin",
+        alt: "Sign-in page with three demo members and the Alumni Office",
+      },
+      {
+        title: "Member: start from the dashboard",
+        text: "See your next events, connection requests, new jobs and people you may know. The menu on the left opens everything else.",
+        image: "alumni-member",
+        alt: "Member dashboard with events, connection requests and jobs",
+      },
+      {
+        title: "Member: find people",
+        text: "Search the directory by name, skill, company or city, or filter by year, faculty, industry and chapter. Connect with someone first, then you can message them.",
+        image: "alumni-directory",
+        alt: "Alumni directory with search, filters and profile cards",
+      },
+      {
+        title: "Member: ask for a mentor",
+        text: "Choose a topic to see who can help and how many places they have open. View profile opens the mentor's page.",
+        image: "alumni-mentoring",
+        alt: "Mentor list with topics and open places",
+      },
+      {
+        title: "Alumni office: verify graduates",
+        text: "Go back to the sign-in page and pick Alumni Office. Verifications compares each registration with the graduate register and marks what differs. Approve it, ask for a correction or reject it.",
+        image: "alumni-verifications",
+        alt: "Verification page comparing a registration with the graduate register",
+      },
+    ],
+  },
+
   crm: {
     intro: "Answer customers from every channel in one inbox, keep their contact details and follow up with cases.",
     path: "/demo",
