@@ -1,10 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { GUIDES } from "./guides.mjs";
-import { guidePage, launcherPage, loginPage, messagePage } from "./html.mjs";
-import { PROJECTS, SECTIONS } from "./projects.mjs";
+import { guidePage, loginPage, messagePage } from "./html.mjs";
+import { CATEGORIES, HOME, PROJECTS } from "./projects.mjs";
 import { checkLogin, clearedCookie, configured, sessionCookie, signedIn } from "./session.mjs";
+import { shellPage } from "./shell.mjs";
 
+const EMBEDDED = PROJECTS.filter((p) => p.embed).map((p) => new URL(p.url).origin);
 const IMAGE_NAMES = new Set(Object.values(GUIDES).flatMap((g) => g.steps.map((s) => s.image)));
 
 function headers(nonce, extra = {}) {
@@ -14,6 +16,9 @@ function headers(nonce, extra = {}) {
       "default-src 'none'",
       "img-src 'self' data:",
       "style-src 'unsafe-inline'",
+      "font-src 'self'",
+      "manifest-src 'self'",
+      `frame-src ${EMBEDDED.join(" ")}`,
       nonce ? `script-src 'nonce-${nonce}'` : "script-src 'none'",
       "form-action 'self'",
       "frame-ancestors 'none'",
@@ -91,7 +96,7 @@ export async function handle(request, env = process.env) {
   }
 
   if (pathname === "/login") return redirect("/");
-  if (pathname === "/") return html(launcherPage, { projects: PROJECTS, sections: SECTIONS });
+  if (pathname === "/") return html(shellPage, { projects: PROJECTS, categories: CATEGORIES, home: HOME, guides: GUIDES });
 
   const slug = /^\/guide\/([a-z0-9-]+)$/.exec(pathname)?.[1];
   const project = slug && PROJECTS.find((p) => p.guide === slug);

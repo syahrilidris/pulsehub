@@ -1,21 +1,26 @@
+import { glyph } from "./icons.mjs";
+
 const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ENTITIES[c]);
 
-const LOGO =
+export const LOGO =
   '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1E1B4B"/><path d="M32 10l6.2 12.6 13.9 2-10 9.8 2.4 13.8L32 41.7l-12.5 6.5 2.4-13.8-10-9.8 13.9-2z" fill="#FACC15"/></svg>';
-const ICON =
+export const ICON =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E1B4B'/%3E%3Cpath d='M32 10l6.2 12.6 13.9 2-10 9.8 2.4 13.8L32 41.7l-12.5 6.5 2.4-13.8-10-9.8 13.9-2z' fill='%23FACC15'/%3E%3C/svg%3E";
 
-const CSS = `
-:root { color-scheme:light dark; --bg:light-dark(#f6f5fc,#0f0d2e); --card:light-dark(#fff,#1b1847); --line:light-dark(#d5d1ea,#2d2970); --text:light-dark(#1e1b4b,#f5f3ff); --muted:light-dark(#5b5785,#b3afe0); --link:light-dark(#5236c9,#facc15); --accent:#facc15; --on-accent:#0f0d2e; }
+export const TOKENS = `
+:root { color-scheme:light dark; --bg:light-dark(#f2f1fa,#0f0d2e); --card:light-dark(#fff,#1b1847); --line:light-dark(#d5d1ea,#2d2970); --text:light-dark(#1e1b4b,#f5f3ff); --muted:light-dark(#5b5785,#b3afe0); --link:light-dark(#5236c9,#facc15); --accent:#facc15; --on-accent:#0f0d2e; }
 :root[data-theme=light] { color-scheme:light; }
 :root[data-theme=dark] { color-scheme:dark; }
+`;
+export const FONT = `@font-face { font-family:Jakarta; src:url(/fonts/jakarta.woff2) format("woff2"); font-weight:200 800; font-display:swap; }`;
+
+const CSS = `${TOKENS}${FONT}
 * { box-sizing:border-box; }
-body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; line-height:1.5; }
+body { margin:0; font-family:Jakarta,system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; line-height:1.5; }
 main { max-width:960px; margin:0 auto; padding:16px 20px 64px; }
 nav { display:flex; align-items:center; gap:8px; margin-bottom:16px; }
 #theme { margin-left:auto; }
-nav form { order:1; }
 header { display:flex; align-items:center; gap:14px; margin-bottom:8px; }
 header svg { width:44px; height:44px; flex:none; }
 h1 { font-size:28px; margin:0; line-height:1.2; }
@@ -26,18 +31,10 @@ input { width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(
 .btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:8px 16px; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--text); font:600 14px/1.2 inherit; font-family:inherit; text-decoration:none; cursor:pointer; }
 .btn:hover { border-color:var(--link); }
 .btn.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
-.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
 .card { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
-.top { display:flex; align-items:center; gap:10px; }
-.emoji { font-size:26px; }
-.name { font-weight:650; font-size:17px; line-height:1.25; }
-.tag { margin-left:auto; font-size:12px; font-weight:600; color:var(--on-accent); background:var(--accent); border-radius:999px; padding:2px 8px; }
-.desc { color:var(--muted); font-size:14px; margin:8px 0 6px; }
-.url { font-size:13px; color:var(--muted); font-family:ui-monospace,Menlo,monospace; overflow-wrap:anywhere; margin-bottom:14px; }
-.actions { display:flex; gap:8px; align-items:center; margin-top:auto; }
-.soon { color:var(--muted); font-size:13px; margin-left:4px; }
+.emoji svg { display:block; width:36px; height:36px; fill:none; stroke:var(--link); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.emoji .t { fill:var(--link); fill-opacity:.2; }
 h2 { font-size:18px; margin:32px 0 12px; }
-footer { margin-top:32px; color:var(--muted); font-size:13px; }
 .login { max-width:380px; margin:10vh auto 0; }
 .login .card { gap:14px; }
 label { display:block; font-size:14px; font-weight:600; margin-bottom:6px; }
@@ -61,10 +58,10 @@ label { display:block; font-size:14px; font-weight:600; margin-bottom:6px; }
 `;
 
 // Runs before the first paint, so a saved choice never flashes the other mode.
-const THEME_INIT = `try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}`;
+export const THEME_INIT = `try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}`;
 
 // With no saved choice the site follows the device. Switching back to the device's mode clears the choice.
-const THEME_SCRIPT = `
+export const THEME_SCRIPT = `
 const theme = document.getElementById("theme"), device = matchMedia("(prefers-color-scheme: dark)");
 const isDark = () => (document.documentElement.dataset.theme ?? (device.matches ? "dark" : "light")) === "dark";
 const labelTheme = () => (theme.textContent = isDark() ? "Light mode" : "Dark mode");
@@ -82,12 +79,18 @@ device.addEventListener("change", labelTheme);
 labelTheme();
 theme.hidden = false;`;
 
+/** The manifest is fetched with cookies so that a protected preview can serve it too. */
+export const HEAD = `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="/icon-192.png">`;
+
 const page = ({ title, body, nonce, nav = "", script = "" }) => `<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
+${HEAD}
 <title>${esc(title)}</title>
 <link rel="icon" href="${ICON}">
 <style>${CSS}</style>
@@ -101,15 +104,13 @@ ${body}</main>
 </body>
 </html>`;
 
-const SIGN_OUT = '<form method="post" action="/logout"><button class="btn">Sign out</button></form>';
-
 export function loginPage({ error, next = "/", email = "", nonce }) {
   return page({
-    title: "Sign in | Bintang Projects",
+    title: "Sign in | Bintang",
     nonce,
     body: `<div class="login">
-<header>${LOGO}<h1>Bintang Projects</h1></header>
-<p class="sub">Sign in with your Bintang account.</p>
+<header>${LOGO}<h1>Bintang</h1></header>
+<p class="sub">One sign-in, then all your apps in one place.</p>
 <form class="card" method="post" action="/login">
 ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}
 <input type="hidden" name="next" value="${esc(next)}">
@@ -118,55 +119,6 @@ ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}
 <button class="btn primary">Sign in</button>
 </form>
 </div>`,
-  });
-}
-
-const FILTER_SCRIPT = `
-const q = document.getElementById("q"), count = document.getElementById("count");
-const cards = [...document.querySelectorAll(".card")], sections = [...document.querySelectorAll("section")];
-function filter() {
-  const term = q.value.trim().toLowerCase();
-  for (const c of cards) c.hidden = !c.dataset.search.includes(term);
-  for (const s of sections) s.hidden = !s.querySelector(".card:not([hidden])");
-  count.textContent = cards.filter((c) => !c.hidden).length + " of " + cards.length + " projects";
-}
-q.addEventListener("input", filter);
-q.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") document.querySelector(".card:not([hidden]) a")?.click();
-});
-filter();`;
-
-function card(p) {
-  const search = `${p.name} ${p.url} ${p.desc} ${p.tag ?? ""}`.toLowerCase();
-  return `<div class="card" data-search="${esc(search)}">
-<div class="top"><span class="emoji" aria-hidden="true">${p.emoji}</span><span class="name">${esc(p.name)}</span>${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}</div>
-<div class="desc">${esc(p.desc)}</div>
-<div class="url">${esc(p.url.replace("https://", ""))}</div>
-<div class="actions"><a class="btn primary" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Open ${esc(p.name)}">Open</a>${
-    p.guide
-      ? `<a class="btn" href="/guide/${esc(p.guide)}" aria-label="Guide to ${esc(p.name)}">Guide</a>`
-      : '<span class="soon">No guide yet</span>'
-  }</div>
-</div>`;
-}
-
-export function launcherPage({ projects, sections, nonce }) {
-  const blocks = sections
-    .map((s) => {
-      const items = projects.filter((p) => p.section === s.id);
-      return `<section><h2>${esc(s.title)}</h2><div class="grid">${items.map(card).join("")}</div></section>`;
-    })
-    .join("");
-  return page({
-    title: "Bintang Projects",
-    nonce,
-    script: FILTER_SCRIPT,
-    nav: SIGN_OUT,
-    body: `<header>${LOGO}<h1>Bintang Projects</h1></header>
-<p class="sub">Open any project, or read its guide for the steps and the demo login.</p>
-<input id="q" type="search" placeholder="Filter projects" aria-label="Filter projects" autofocus>
-${blocks}
-<footer id="count" aria-live="polite"></footer>`,
   });
 }
 
@@ -210,8 +162,8 @@ export function guidePage({ project, guide, logins, nonce }) {
     title: `${project.name} guide`,
     nonce,
     script: COPY_SCRIPT,
-    nav: '<a class="back" href="/">All projects</a>',
-    body: `<header><span class="emoji" aria-hidden="true">${project.emoji}</span><h1>${esc(project.name)}</h1></header>
+    nav: '<a class="back" href="/#guides">All guides</a>',
+    body: `<header><span class="emoji">${glyph(project.id)}</span><h1>${esc(project.name)}</h1></header>
 <p class="sub">${esc(guide.intro)}</p>
 <a class="btn primary" href="${esc(project.url + guide.path)}" target="_blank" rel="noopener">${guide.noLogin ? "Open app" : "Open sign-in page"}</a>
 ${
@@ -228,5 +180,5 @@ ${guide.tip ? `<p class="tip">${esc(guide.tip)}</p>` : ""}
 }
 
 export function messagePage({ title, text, nonce }) {
-  return page({ title, nonce, body: `<h1>${esc(title)}</h1><p class="sub">${esc(text)}</p><a href="/">All projects</a>` });
+  return page({ title, nonce, body: `<h1>${esc(title)}</h1><p class="sub">${esc(text)}</p><a href="/">Back to home</a>` });
 }

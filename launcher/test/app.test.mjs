@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import { handle } from "../lib/app.mjs";
 import { GUIDES } from "../lib/guides.mjs";
-import { PROJECTS } from "../lib/projects.mjs";
+import { CATEGORIES, HOME, PROJECTS } from "../lib/projects.mjs";
 import { sessionCookie } from "../lib/session.mjs";
 
 const OWNER = "11111111-1111-4111-8111-111111111111";
@@ -107,4 +107,25 @@ test("guides show their login, escaped, and every screenshot exists", async () =
   }
   assert.equal((await get("/images/finance-login.webp", cookieFor(OWNER))).headers.get("content-type"), "image/webp");
   assert.equal((await get("/images/..%2Fpackage.webp", cookieFor(OWNER))).status, 404);
+});
+
+test("the super app lists every project, and may only frame the embedded ones", async () => {
+  const res = await get("/", cookieFor(OWNER));
+  const body = await res.text();
+  for (const p of PROJECTS) {
+    assert.ok(body.includes(p.embed ? `href="#app/${p.id}"` : `href="${p.url}" target="_blank"`), p.id);
+    assert.ok(CATEGORIES.some((c) => c.id === p.category), p.id);
+  }
+  assert.equal(new Set(PROJECTS.map((p) => p.id)).size, PROJECTS.length);
+  for (const id of HOME) assert.ok(PROJECTS.some((p) => p.id === id), id);
+
+  const embedded = PROJECTS.filter((p) => p.embed);
+  const frames = /frame-src ([^;]+)/.exec(res.headers.get("content-security-policy"))[1].split(" ");
+  assert.deepEqual(frames, embedded.map((p) => p.url));
+  for (const p of embedded) assert.match(p.url, /^https:\/\/[a-z]+\.bintangkids\.com$/, "sign-in needs the same site");
+});
+
+test("every project has its own icon", async () => {
+  const { glyph } = await import("../lib/icons.mjs");
+  assert.equal(new Set(PROJECTS.map((p) => glyph(p.id))).size, PROJECTS.length);
 });
