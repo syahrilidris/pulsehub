@@ -193,7 +193,7 @@ export const GUIDES = {
     intro: "Raise requests such as leave and expense claims, approve them and see where each one is.",
     path: "/login",
     loginNote: "The test users are alice (employee), bob (manager) and carol (HR and workflow admin). Their first password was created when the server was set up: it is DEMO_USER_PASSWORD in the server's .env file. Each user picks a new one at first sign-in.",
-    tip: "On 26 December 2026 the live Sign in button returned to this page without opening the login form, so check that the workflow server is running first. The screens below come from a local copy with made-up requests.",
+    tip: "Sign-in needs the workflow server on the Mac. If Sign in brings you back to this page, which it did on 2 January 2027, the Mac has probably restarted: open Tailscale and Docker, then run unseal.sh from the BPM project's backend/scripts folder. The screens below come from a local copy with made-up requests.",
     steps: [
       {
         title: "Sign in",
@@ -235,21 +235,33 @@ export const GUIDES = {
   },
 
   ticklist: {
-    intro: "Keep to-do lists with due dates, priorities, subtasks and tags.",
+    intro: "Keep to-do lists with due dates, priorities and subtasks, and add up the bills.",
     path: "/",
     noLogin: "It opens straight away with sample tasks. Press Clear them to start with empty lists, or Keep to hold on to the samples.",
     steps: [
       {
-        title: "Work through a list",
-        text: "Pick a list along the top. Tap the circle to finish a task or the star to mark it as important. Press Add task at the bottom right for a new one.",
-        image: "ticklist-list",
-        alt: "Urgent list with three tasks showing due dates, priorities and tags",
+        title: "Start with today",
+        text: "Today shows what is late, what is left for today and what is coming up. Tap the circle to finish a task, or Move all to today to catch up. The plus button adds a task.",
+        image: "ticklist-today",
+        alt: "Today page with four late tasks",
+      },
+      {
+        title: "Open a list",
+        text: "Lists shows each list with its next task and how many are open. Press New list to add one. Starred and Archive are at the bottom.",
+        image: "ticklist-lists",
+        alt: "Three lists, with Starred and Archive below",
       },
       {
         title: "Plan by date",
         text: "Calendar puts a dot on each day that has tasks. Select a day to see them, or press Add to put a task on that day.",
         image: "ticklist-calendar",
-        alt: "Month calendar with the tasks for the selected day below",
+        alt: "Month calendar with the selected day below",
+      },
+      {
+        title: "Keep track of bills",
+        text: "Open a task and tap Photo / bill to attach one. Ticklist reads the total, or you can type it. Bills then shows what is still to pay and the total for each month.",
+        image: "ticklist-bills",
+        alt: "Bills page before any bill is added",
       },
     ],
   },
@@ -289,6 +301,154 @@ export const GUIDES = {
         image: "petal-health",
         alt: "Health page with medicines, doctor and tips tabs",
       },
+    ],
+  },
+
+  timetable: {
+    intro: "See the kids' school timetable on any phone.",
+    path: "/",
+    loginNote: "Enter the family PIN you chose. It is not kept here. Inside are the children's real timetables, so this guide shows only the first page.",
+    steps: [
+      {
+        title: "Enter the PIN",
+        text: "Type the family PIN and press Open.",
+        image: "timetable-pin",
+        alt: "Page asking for the family PIN",
+      },
+
+    ],
+  },
+
+  travel: {
+    intro: "Plan a trip day by day, with a rough budget and a packing list.",
+    path: "/",
+    noLogin: "It opens with two example trips. Trips are saved in the browser you use, so they won't show up on another device.",
+    steps: [
+      {
+        title: "Choose a trip",
+        text: "Press Open the plan for the next trip, pick another below it, or press Plan a trip to start a new one.",
+        image: "travel-home",
+        alt: "Front page with an example trip to Kyoto",
+      },
+
+      {
+        title: "Fill in the days",
+        text: "Select a day and press Add to this day. Use the date menu on an activity to move it to another day.",
+        image: "travel-days",
+        alt: "Plan for one day with an activity",
+      },
+
+      {
+        title: "Check the budget",
+        text: "Budget estimates the stay, food and activities in US dollars, before flights. They are rough prices. Packing next to it is a tick list.",
+        image: "travel-budget",
+        alt: "Estimated trip budget split into three parts",
+      },
+
+    ],
+  },
+
+  diary: {
+    intro: "Keep the good moments in a notebook, with a screenshot for each one.",
+    path: "/",
+    noLogin: "Everything stays in the browser you use and nothing is uploaded, so make a backup now and then. Backups are under Aa.",
+    steps: [
+      {
+        title: "Set up the notebook",
+        text: "Give it a name, pick a cover and handwriting, then press open the diary.",
+        image: "diary-cover",
+        alt: "Closed notebook with the setup card",
+      },
+
+      {
+        title: "Add a win",
+        text: "Press add a win, or drop a screenshot on the book. Aa at the top right changes the look and holds the backup.",
+        image: "diary-page",
+        alt: "Open notebook with one example entry",
+      },
+
+    ],
+  },
+
+  murah: {
+    intro: "Browse cheap Pinduoduo finds with prices in ringgit.",
+    path: "/",
+    noLogin: "Anyone with the link can open it.",
+    tip: "Prices are from the date at the top of the page, so check the final price and shipping before you pay.",
+    steps: [
+      {
+        title: "Find a deal",
+        text: "Search or pick a category, then sort by price. Copy name copies the Chinese name to paste into Pinduoduo, and See deal opens the post.",
+        image: "murah-deals",
+        alt: "Deal list with ringgit prices and categories",
+      },
+
+    ],
+  },
+
+  construction: {
+    intro: "Turn a bill of quantities in Excel into a price submittal you can print.",
+    path: "/",
+    noLogin: "It opens with a sample BQ. Your own files and company details stay in the browser you use.",
+    steps: [
+      {
+        title: "Add your company and BQ",
+        text: "Enter the company name and letterhead on the left, then press Upload my BQ Excel. Download blank template gives you a file in the right layout.",
+        image: "construction-preview",
+        alt: "Sample price submittal with company details on the left",
+      },
+
+      {
+        title: "Check the rates",
+        text: "Edit items lists every quantity and rate. Changes show in the preview straight away. Then press Print / Save PDF or Excel at the top right.",
+        image: "construction-edit",
+        alt: "Item table with quantities and rates",
+      },
+
+    ],
+  },
+
+  trivia: {
+    intro: "Answer ten hard questions a round, with no clock.",
+    path: "/",
+    noLogin: "Press Play and it starts. Questions come from the internet, so it needs a connection.",
+    steps: [
+      {
+        title: "Choose the topics",
+        text: "Tap books on the shelf to pick topics, or leave them for a mix. Then press the red button.",
+        image: "trivia-start",
+        alt: "Start page with a shelf of topic books",
+      },
+
+      {
+        title: "Answer",
+        text: "A right answer is worth 3 points, or 1 if you used Cut two options.",
+        image: "trivia-question",
+        alt: "Question with four answers",
+      },
+
+    ],
+  },
+
+  stress: {
+    intro: "Pick something annoying and throw tomatoes at it.",
+    path: "/",
+    noLogin: "It opens straight away. Pictures you add stay on the device.",
+    steps: [
+      {
+        title: "Pick a target and a game",
+        text: "Choose a built-in nuisance or your own picture, then pick Bubble Pop, Slingshot, Splat or Typing Vent.",
+        image: "stress-lobby",
+        alt: "Target picker and four games",
+      },
+
+      {
+        title: "Play",
+        text: "In Splat, choose what to throw and tap the picture. Clean / Reset wipes it. Games at the top left takes you back.",
+        image: "stress-splat",
+        alt: "Splat game with fruit hitting the target",
+      },
+
     ],
   },
 
@@ -377,21 +537,27 @@ export const GUIDES = {
   },
 
   gridline: {
-    intro: "An open-wheel racing game against 19 computer drivers, or a time trial on your own.",
+    intro: "An open-wheel racing game against 7, 11 or 19 computer drivers, or free practice on your own.",
     path: "/",
-    noLogin: "It opens on the race setup page.",
+    noLogin: "It opens with a short tutorial. Press Skip to go straight to the menu.",
     steps: [
       {
-        title: "Choose the race",
-        text: "Pick a circuit, session, team, distance and difficulty. If you are new to it, choose Rookie and turn on Brake assist. Then press Go to the grid.",
+        title: "Pick a circuit and car",
+        text: "Circuit changes the track and Garage changes the car and driver. Then press Single player. Quick tutorial shows the controls again.",
         image: "gridline-menu",
-        alt: "Setup page with circuits, teams, race settings and the key list",
+        alt: "Main menu with Single player, Circuit and Garage",
+      },
+      {
+        title: "Set up the race",
+        text: "Choose the laps, opponents and difficulty. Start with Beginner if you are new to it. Free practice and Pit stop practice are below the race button.",
+        image: "gridline-setup",
+        alt: "Race settings with laps, opponents, difficulty and qualifying",
       },
       {
         title: "Race",
-        text: "Wait for the five red lights to go out, then hold W. Steer with A and D and brake with S. C changes the camera, R puts you back on the track and P pauses. A gamepad works too.",
+        text: "Hold Shift and W on the grid, then let go of Shift when the red lights go out. Steer with A and D and brake with S. C changes the camera, R puts you back on the track and P pauses.",
         image: "gridline-drive",
-        alt: "View from the car at the start with standings, speed and track map",
+        alt: "View from the car on the grid with standings, speed and track map",
       },
     ],
   },
@@ -431,8 +597,8 @@ export const GUIDES = {
   hotelstaff: {
     intro: "Hotels post shifts, and hospitality workers apply for them.",
     path: "/",
-    loginNote: "The app shows these logins on its own sign-in page. They have not been tested yet.",
-    tip: "If the demo buttons show an error, the accounts still need to be created: run SETUP_DEMO_ACCOUNTS.sql in the app's Supabase project.",
+    loginNote: "These logins don't work yet. The app lost its database, and the demo accounts will be added to the new one.",
+    tip: "You can open the front page, but signing in fails until the new database is connected.",
     steps: [
       {
         title: "Open the sign-in window",

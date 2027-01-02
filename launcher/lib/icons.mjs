@@ -18,6 +18,13 @@ const GLYPHS = {
   gridline: '<path class="t" d="M5 3.5h14v10H5z"/><path d="M5 21V3.5h14v10H5M12 3.5v10M5 8.5h14"/>',
   meridian: '<rect class="t" x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><path d="M6 16c.5-1.5 4.5-1.5 5 0M14.5 10H18M14.5 14H18"/>',
   hotel: '<path class="t" d="M4 18a8 8 0 0 1 16 0z"/><path d="M2.5 18h19M12 10V7M10 7h4"/>',
+  timetable: '<circle class="t" cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  travel: '<rect class="t" x="3" y="7.5" width="18" height="12.5" rx="3"/><path d="M8.5 7.5V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2.5M8 7.5V20M16 7.5V20"/>',
+  diary: '<path class="t" d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M9.5 3v18M14 8.5v.01M12.5 13h3.5"/>',
+  murah: '<path class="t" d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8a1.5 1.5 0 0 1 0 2l-7 7a1.5 1.5 0 0 1-2 0z"/><path d="M8 8v.01"/>',
+  construction: '<path class="t" d="M4 16a8 8 0 0 1 16 0z"/><path d="M2.5 16h19M10 8.5V5h4v3.5M5 19.5h14"/>',
+  trivia: '<circle class="t" cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.300c-.7.3-1 .8-1 1.700M12 16.5v.01"/>',
+  stress: '<circle class="t" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12v.01"/>',
 };
 
 const UI = {
